@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PlaneWorkspace } from './plane-types'
 import {
   buildPlaneWorkItemUrl,
+  normalizePlaneWorkItemAppUrl,
   isPlaneCloudWorkItemUrl,
   isPlaneWorkItemUrl,
   parsePlaneWorkItemUrl
@@ -97,4 +98,25 @@ describe('isPlaneCloudWorkItemUrl', () => {
   it('rejects a host that merely ends in the cloud host name', () => {
     expect(isPlaneCloudWorkItemUrl('https://notplane.so/acme/browse/PROJ-1/')).toBe(false)
   })
+})
+
+it('builds human-facing artifact URLs from the Plane compatibility API base', () => {
+  expect(
+    buildPlaneWorkItemUrl(
+      { slug: 'stormbpmn', appUrl: 'https://artifacts.stormbpmn.com/_c/plane' },
+      'DEV-2087'
+    )
+  ).toBe('https://artifacts.stormbpmn.com/#tasks/DEV-2087')
+})
+it('normalizes old artifact task links without changing other self-hosted deployments', () => {
+  expect(
+    normalizePlaneWorkItemAppUrl(
+      'https://artifacts.stormbpmn.com/_c/plane/stormbpmn/browse/DEV-2087/'
+    )
+  ).toBe('https://artifacts.stormbpmn.com/#tasks/DEV-2087')
+  const other = 'https://plane.example/_c/plane/stormbpmn/browse/DEV-2087/'
+  expect(normalizePlaneWorkItemAppUrl(other)).toBe(other)
+  expect(normalizePlaneWorkItemAppUrl('https://artifacts.stormbpmn.com/#tasks/DEV-2087')).toBe(
+    'https://artifacts.stormbpmn.com/#tasks/DEV-2087'
+  )
 })

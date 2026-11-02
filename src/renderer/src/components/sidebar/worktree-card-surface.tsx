@@ -126,6 +126,8 @@ export function WorktreeCardSurface({ card }: { card: WorktreeCardController }):
       ) : (
         <WorktreeContextMenu
           worktree={worktree}
+          review={card.prDisplay}
+          referenceDetails={card.referenceDetails}
           selectedWorktrees={selectedWorktrees}
           onContextMenuSelect={handleContextMenuSelect}
           onAssignWorkspaceStatus={onAssignWorkspaceStatus}

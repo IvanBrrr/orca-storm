@@ -79,7 +79,9 @@ export function buildPlaneWorkItemUrl(
   workItemKey: string
 ): string {
   const appUrl = workspace.appUrl.replace(/\/+$/, '')
-  return `${appUrl}/${encodeURIComponent(workspace.slug)}/browse/${encodeURIComponent(workItemKey)}/`
+  return normalizePlaneWorkItemAppUrl(
+    `${appUrl}/${encodeURIComponent(workspace.slug)}/browse/${encodeURIComponent(workItemKey)}/`
+  )
 }
 
 function safeUrl(value: string): URL | null {
@@ -103,4 +105,15 @@ function safeUrl(value: string): URL | null {
 function normalizeBasePath(pathname: string): string {
   const trimmed = pathname.replace(/\/+$/g, '')
   return trimmed === '/' ? '' : trimmed
+}
+
+/** The Plane-compatible API lives under /_c/plane; its human-facing tasks use the artifacts router. */
+export function normalizePlaneWorkItemAppUrl(value: string): string {
+  const url = safeUrl(value)
+  const item = parsePlaneWorkItemUrl(value)
+  return url?.hostname === 'artifacts.stormbpmn.com' &&
+    item?.basePath === '/_c/plane' &&
+    item.workItemKey
+    ? `${url.origin}/#tasks/${encodeURIComponent(item.workItemKey)}`
+    : value
 }

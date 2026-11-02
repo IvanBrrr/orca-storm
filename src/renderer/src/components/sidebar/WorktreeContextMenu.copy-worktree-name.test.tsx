@@ -167,3 +167,26 @@ describe('WorktreeContextMenu Copy Worktree Name', () => {
     expect(writeClipboardText).toHaveBeenCalledExactlyOnceWith(expected)
   })
 })
+
+it('shows a Plane task and GitHub PR in the actual worktree context menu', () => {
+  openMenu(
+    worktreeFixture({
+      linkedWorkItem: {
+        provider: 'plane',
+        type: 'issue',
+        number: 0,
+        title: 'Task',
+        planeIdentifier: 'DEV-2087',
+        url: 'https://artifacts.stormbpmn.com/#tasks/DEV-2087'
+      },
+      linkedItems: [
+        { provider: 'github', type: 'pr', number: 42, url: 'https://github.com/acme/repo/pull/42' }
+      ]
+    })
+  )
+  const labels = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).map(
+    (item) => item.textContent
+  )
+  expect(labels).toContain('Open Plane task {{identifier}}')
+  expect(labels).toContain('Open {{provider}} {{reference}}')
+})

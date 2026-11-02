@@ -1,3 +1,4 @@
+import { WorktreeSourceLinkMenuItems } from './WorktreeSourceLinkMenuItems'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -175,6 +176,15 @@ export default function WorktreeContextMenuView({ model }: { model: WorktreeCont
           <DropdownMenuSeparator />
           {!isMultiContext && (
             <>
+              {menuOpen ? (
+                <WorktreeSourceLinkMenuItems
+                  worktree={worktree}
+                  repo={repo}
+                  review={model.review}
+                  referenceDetails={model.referenceDetails}
+                  disabled={isDeleting}
+                />
+              ) : null}
               <WorktreeRowOpenInSubMenu
                 worktree={worktree}
                 connectionId={repo?.connectionId ?? null}

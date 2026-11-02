@@ -1,3 +1,5 @@
+import type { WorktreeCardPrDisplay } from './worktree-card-pr-display'
+import type { WorkspaceReferenceDetailsMap } from './workspace-reference-details'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/store'
 import { useRepoById } from '@/store/selectors'
@@ -40,6 +42,8 @@ import { getWorktreeContextMenuBatchLabels } from './workspace-batch-action-labe
 
 export type WorktreeContextMenuProps = {
   worktree: Worktree
+  review?: WorktreeCardPrDisplay | null
+  referenceDetails?: WorkspaceReferenceDetailsMap
   children: React.ReactNode
   contentClassName?: string
   selectedWorktrees?: readonly Worktree[]
@@ -51,6 +55,8 @@ export type WorktreeContextMenuProps = {
 
 export function useWorktreeContextMenuModel({
   worktree,
+  review,
+  referenceDetails,
   children,
   contentClassName,
   selectedWorktrees,
@@ -353,6 +359,8 @@ export function useWorktreeContextMenuModel({
 
   return {
     ...commands,
+    review,
+    referenceDetails,
     activeContextWorktrees,
     batchDeleteWorktrees,
     browserTabsByWorktree,

@@ -22352,6 +22352,11 @@
       "checksPending": "{{review}} checks: Pending",
       "checksPassing": "{{review}} checks: Passing",
       "open": "{{review}}: Open"
+    },
+    "contextMenu": {
+      "openPlaneTask": "Open Plane task {{identifier}}",
+      "openReview": "Open {{provider}} {{reference}}",
+      "linkUnavailable": "Could not open the link. Refresh the workspace and try again."
     }
   },
   "tabHoverCard": {
