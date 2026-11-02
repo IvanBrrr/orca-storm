@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getSecretStore } from '../../shared/secret-store'
 
+const actualOs = await vi.importActual<typeof Os>('os')
 const OLD_FETCH = globalThis.fetch
 const { netFetchMock, resolveProxyMock, setProxyMock } = vi.hoisted(() => ({
   netFetchMock: vi.fn(),
@@ -54,8 +55,7 @@ async function loadPlaneModules() {
   // `node:os`, and relying on one specifier resolving to the other would put
   // real credentials under the developer's home directory if that ever changed.
   const osMock = async () => {
-    const actual = await vi.importActual<typeof Os>('os')
-    return { ...actual, homedir: () => tempHome }
+    return { ...actualOs, homedir: () => tempHome }
   }
   vi.doMock('os', osMock)
   vi.doMock('node:os', osMock)
@@ -97,6 +97,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   globalThis.fetch = OLD_FETCH
 })
 
@@ -250,6 +251,7 @@ describe('isPlaneAuthError', () => {
 
 describe('rate limit admission', () => {
   it('holds a queued burst when an earlier response exhausts the budget', async () => {
+    vi.useFakeTimers({ now: new Date('2030-01-01T00:00:00Z') })
     // Regression: the budget was checked before queueing, so requests already
     // waiting on the pool were released straight into net.fetch after an
     // earlier response reported the allowance spent.
@@ -261,7 +263,7 @@ describe('rate limit admission', () => {
         headers: {
           'content-type': 'application/json',
           'x-ratelimit-remaining': '0',
-          'x-ratelimit-reset': String(Math.floor(Date.now() / 1000) + 30)
+          'x-ratelimit-reset': '1893456030'
         }
       })
     })
@@ -277,7 +279,7 @@ describe('rate limit admission', () => {
     const second = plane.planeRequest(client, 'workspaces/acme/projects/', {
       signal: controller.signal
     })
-    await new Promise((resolve) => setTimeout(resolve, 50))
+    await vi.advanceTimersByTimeAsync(50)
     expect(released).toBe(1)
     // Abort so the throttle timer does not outlive the test.
     controller.abort()
@@ -333,8 +335,7 @@ describe('rate limit admission', () => {
     const requests = Array.from({ length: 5 }, () =>
       plane.planeRequest(client, 'workspaces/acme/projects/')
     )
-    await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(netFetchMock).toHaveBeenCalledTimes(4)
+    await vi.waitFor(() => expect(netFetchMock).toHaveBeenCalledTimes(4))
 
     const finishBody = (controller: ReadableStreamDefaultController<Uint8Array>): void => {
       controller.enqueue(new TextEncoder().encode('{"results":[]}'))
@@ -342,8 +343,7 @@ describe('rate limit admission', () => {
     }
     finishBody(bodyControllers[0]!)
     await requests[0]
-    await new Promise((resolve) => setTimeout(resolve, 20))
-    expect(netFetchMock).toHaveBeenCalledTimes(5)
+    await vi.waitFor(() => expect(netFetchMock).toHaveBeenCalledTimes(5))
 
     bodyControllers.slice(1).forEach(finishBody)
     await Promise.all(requests)

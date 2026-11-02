@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PlaneProject, PlaneWorkspace } from '../../shared/plane-types'
 
+const actualOs = await vi.importActual<typeof Os>('os')
 const OLD_FETCH = globalThis.fetch
 const { netFetchMock, resolveProxyMock, setProxyMock } = vi.hoisted(() => ({
   netFetchMock: vi.fn(),
@@ -57,8 +58,7 @@ async function loadWorkItems() {
     })
   }))
   vi.doMock('os', async () => {
-    const actual = await vi.importActual<typeof Os>('os')
-    return { ...actual, homedir: () => tempHome }
+    return { ...actualOs, homedir: () => tempHome }
   })
   const [reads, writes] = await Promise.all([import('./work-items'), import('./work-item-write')])
   return { ...reads, ...writes }

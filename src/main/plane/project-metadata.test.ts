@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PlaneState, PlaneWorkspace } from '../../shared/plane-types'
 import { pickStateForGroup } from './project-metadata'
 
+const actualOs = await vi.importActual<typeof Os>('os')
 const OLD_FETCH = globalThis.fetch
 const { netFetchMock, resolveProxyMock, setProxyMock } = vi.hoisted(() => ({
   netFetchMock: vi.fn(),
@@ -46,8 +47,7 @@ async function loadMetadata() {
     })
   }))
   vi.doMock('os', async () => {
-    const actual = await vi.importActual<typeof Os>('os')
-    return { ...actual, homedir: () => tempHome }
+    return { ...actualOs, homedir: () => tempHome }
   })
   return import('./project-metadata')
 }
