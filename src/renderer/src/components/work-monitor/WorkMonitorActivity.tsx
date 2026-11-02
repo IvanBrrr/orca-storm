@@ -4,7 +4,7 @@ import { mapSettledWithConcurrency } from '../../../../shared/map-with-concurren
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import { formatUiRelativeTimeFromDate } from '@/i18n/relative-time-format'
-import { getTaskPageRepoSourceContext } from '../task-page-source-context'
+import { getTaskPageRepoSourceContext } from '../task-page/task-page-source-context'
 import type { MonitorRow } from './work-monitor-model'
 
 type ActivityComment = { prUrl: string; number: number; comment: PRComment }

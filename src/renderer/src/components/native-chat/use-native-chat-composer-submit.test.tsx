@@ -2,9 +2,12 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { NativeChatStructuredComposerTransport } from './native-chat-composer-types'
-import type { NativeChatPickerItem } from './native-chat-picker-items'
+import type { NativeChatPickerItem } from '../../../../shared/native-chat/input/native-chat-picker-items'
 import type { NativeChatComposerImageAttachment } from './NativeChatComposerField'
+import { useNativeChatStructuredComposerSend } from './use-native-chat-structured-composer-send'
 import { useNativeChatComposerSubmit } from './use-native-chat-composer-submit'
+import { updateNativeChatComposerDraft } from './native-chat-composer-draft-store'
+import { nativeChatPastedTextOperations } from './native-chat-pasted-text-reference'
 import {
   clearNativeChatDraftCacheForTests,
   readNativeChatDraftCache,
@@ -24,6 +27,15 @@ const GOAL_ITEM: NativeChatPickerItem = {
   token: '/goal',
   skillCollision: false
 }
+// Claude's initialize descriptor marks its own goal `builtin: true`; a user skill named goal replaces it unmarked.
+const BUILTIN_GOAL_ITEM: NativeChatPickerItem = {
+  kind: 'command',
+  id: 'goal',
+  name: 'goal',
+  token: '/goal',
+  skillCollision: false,
+  builtin: true
+}
 const MODEL_ITEM: NativeChatPickerItem = {
   ...GOAL_ITEM,
   id: 'model',
@@ -36,15 +48,19 @@ function harness(options: {
   caret?: number
   threadGoal?: NativeChatStructuredComposerTransport['threadGoal']
   imageAttachments?: NativeChatComposerImageAttachment[]
-  /** The PTY lane has no structured transport at all. */
+  nativeAdmission?: boolean | 'queued'
   lane?: 'pty'
+  capturePresentation?: NativeChatStructuredComposerTransport['capturePresentation']
 }) {
   const onError = vi.fn()
   const onSubmitted = vi.fn()
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: submit reads only threadGoal, onError and onSubmitted.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this fixture provides the submit and native-send paths it exercises.
   const structuredTransport = {
+    capturePresentation: options.capturePresentation ?? (() => () => true),
     onError,
     onSubmitted,
+    send: vi.fn(() => options.nativeAdmission ?? true),
+    dispatchCommand: vi.fn(async () => ({ handled: false, accepted: false, error: null })),
     ...(options.threadGoal ? { threadGoal: options.threadGoal } : {})
   } as unknown as NativeChatStructuredComposerTransport
   const calls = {
@@ -55,27 +71,108 @@ function harness(options: {
   }
   writeNativeChatDraftCache(SCOPE, options.draft)
   const hook = renderHook(
-    (props: { draft: string; caret: number }) =>
-      useNativeChatComposerSubmit({
+    (props: { draft: string; caret: number }) => {
+      const nativeSend = useNativeChatStructuredComposerSend({
+        agent: 'claude',
+        draftScopeKey: SCOPE,
+        imageAttachments: [],
+        structuredTransport,
+        isComposing: () => false,
+        clearSkillOrigin: vi.fn(),
+        setDraft: (value) => writeNativeChatDraftCache(SCOPE, value),
+        setCaret: calls.setCaret
+      })
+      return useNativeChatComposerSubmit({
         structuredTransport: options.lane === 'pty' ? undefined : structuredTransport,
         draftScopeKey: SCOPE,
         draft: props.draft,
         caret: props.caret,
         imageAttachments: options.imageAttachments ?? [],
         disabled: false,
-        ...calls
-      }),
+        ...calls,
+        sendStructured: options.nativeAdmission !== undefined ? nativeSend : calls.sendStructured
+      })
+    },
     { initialProps: { draft: options.draft, caret: options.caret ?? options.draft.length } }
   )
-  /** The user's typing: the draft store and the rendered draft move together. */
   const type = (draft: string, caret: number): void => {
     writeNativeChatDraftCache(SCOPE, draft)
     hook.rerender({ draft, caret })
   }
-  return { hook, calls, onError, onSubmitted, type }
+  return { hook, calls, onError, onSubmitted, type, structuredTransport }
 }
 
 describe('composer goal mode', () => {
+  it.each([true, false, 'queued'] as const)(
+    'sends native goal commands through ordinary admission (%s), retaining refused drafts',
+    async (admission) => {
+      const fixture = harness({ draft: '/go', nativeAdmission: admission })
+      act(() => fixture.hook.result.current.goalMode.interceptPick(vi.fn())(BUILTIN_GOAL_ITEM))
+      expect(fixture.hook.result.current.goalMode.active).toBe(true)
+      expect(fixture.hook.result.current.messageDelivery).toBe(true)
+      fixture.type('/goal fix tests\nand lint', 0)
+      await act(async () => fixture.hook.result.current.send({ alternate: true }))
+      expect(fixture.structuredTransport.send).toHaveBeenCalledExactlyOnceWith(
+        '/goal fix tests\nand lint',
+        [],
+        { alternate: true }
+      )
+      expect(fixture.hook.result.current.goalMode.active).toBe(admission === false)
+      expect(readNativeChatDraftCache(SCOPE)).toBe(
+        admission === false ? '/goal fix tests\nand lint' : ''
+      )
+    }
+  )
+
+  it('keeps a goal edited during native command dispatch in goal mode', async () => {
+    const dispatched = Promise.withResolvers<{ handled: false; accepted: false; error: null }>()
+    const fixture = harness({ draft: '/go', nativeAdmission: true })
+    vi.mocked(fixture.structuredTransport.dispatchCommand).mockReturnValue(dispatched.promise)
+    act(() => fixture.hook.result.current.goalMode.interceptPick(vi.fn())(BUILTIN_GOAL_ITEM))
+    fixture.type('Ship it', 7)
+    act(() => fixture.hook.result.current.send())
+    fixture.type('Ship it and test it', 19)
+    await act(async () => dispatched.resolve({ handled: false, accepted: false, error: null }))
+    expect(readNativeChatDraftCache(SCOPE)).toBe(' and test it')
+    expect(fixture.hook.result.current.goalMode.active).toBe(true)
+  })
+
+  it.each([false, true])(
+    'admits the actual ordinary/goal candidate only after completion, goal=%s',
+    async (goal) => {
+      const setObjective = vi.fn(async () => true)
+      const { hook, calls, onError, type } = harness({
+        draft: '/go',
+        threadGoal: { setObjective }
+      })
+      if (goal) {
+        act(() => hook.result.current.goalMode.interceptPick(vi.fn())(GOAL_ITEM))
+      }
+      const token = '[Pasted text](orca-paste:00000000-0000-4000-8000-000000000000)'
+      type(token, 0)
+      const id = '00000000-0000-4000-8000-000000000000'
+      nativeChatPastedTextOperations.set(id, { scopeKey: SCOPE, text: 'original' })
+      act(() => hook.result.current.send())
+      expect(onError).not.toHaveBeenCalled()
+      nativeChatPastedTextOperations.clear()
+      act(() => hook.result.current.send())
+      expect(onError).toHaveBeenCalledWith('This paste was not saved. Paste it again or remove it.')
+      expect(calls.sendStructured).not.toHaveBeenCalled()
+      expect(readNativeChatDraftCache(SCOPE)).toBe(token)
+      updateNativeChatComposerDraft(
+        SCOPE,
+        { pastedTextFiles: { [id]: '/p/saved.txt' } },
+        'immediate'
+      )
+      await act(async () => hook.result.current.send())
+      if (goal) {
+        expect(setObjective).toHaveBeenCalledWith('@/p/saved.txt')
+      } else {
+        expect(calls.sendStructured).toHaveBeenCalledWith(token, [])
+      }
+    }
+  )
+
   it('enters goal mode on a /goal pick and drops the token from the draft', () => {
     const { hook, calls } = harness({ draft: '/go', threadGoal: { setObjective: vi.fn() } })
     const pick = vi.fn()
@@ -91,7 +188,7 @@ describe('composer goal mode', () => {
     expect(hook.result.current.goalMode.active).toBe(false)
   })
 
-  it('leaves other picks, and /goal on a host without goals, to the picker', () => {
+  it('leaves other picks, and an unmarked /goal on a host without goals, to the picker', () => {
     const withGoals = harness({ draft: '/mo', threadGoal: { setObjective: vi.fn() } })
     const pick = vi.fn()
     act(() => withGoals.hook.result.current.goalMode.interceptPick(pick)(MODEL_ITEM))
@@ -115,7 +212,6 @@ describe('composer goal mode', () => {
     await act(async () => hook.result.current.send())
 
     expect(setObjective).toHaveBeenCalledWith('Ship the parser')
-    // The pane brings the latest into view for a goal it set, as for a sent message.
     expect(onSubmitted).toHaveBeenCalledOnce()
     expect(calls.sendStructured).not.toHaveBeenCalled()
     expect(readNativeChatDraftCache(SCOPE)).toBe('')
@@ -164,7 +260,7 @@ describe('composer goal mode', () => {
     expect(calls.setDraft).toHaveBeenCalledWith('')
     expect(hook.result.current.goalMode.active).toBe(true)
 
-    // With an objective it is the host command, and without goals it is message text.
+    // With an objective it is the host command; without host goals, bare /goal asks the agent itself.
     const withObjective = harness({ draft: '/goal ship it', threadGoal: { setObjective: vi.fn() } })
     act(() => withObjective.hook.result.current.send())
     expect(withObjective.calls.sendStructured).toHaveBeenCalledWith('/goal ship it', [])
@@ -215,6 +311,26 @@ describe('composer goal mode', () => {
     expect(setObjective).toHaveBeenCalledWith('Ship the parser')
     expect(readNativeChatDraftCache(SCOPE)).toBe('Ship the parser and its tests')
     expect(hook.result.current.goalMode.active).toBe(true)
+  })
+
+  it('consumes an accepted captured goal after closure without touching local controls', async () => {
+    const reply = Promise.withResolvers<boolean>()
+    let current = true
+    const { hook, calls, type, onError } = harness({
+      draft: '/go',
+      threadGoal: { setObjective: () => reply.promise },
+      capturePresentation: () => () => current
+    })
+    act(() => hook.result.current.goalMode.interceptPick(vi.fn())(GOAL_ITEM))
+    type('Ship it', 0)
+    act(() => hook.result.current.send())
+    calls.setCaret.mockClear()
+    hook.unmount()
+    current = false
+    await act(async () => reply.resolve(true))
+    expect(readNativeChatDraftCache(SCOPE)).toBe('')
+    expect(calls.setCaret).not.toHaveBeenCalled()
+    expect(onError).not.toHaveBeenCalled()
   })
 
   it('does not send while an image waits to be attached again', () => {

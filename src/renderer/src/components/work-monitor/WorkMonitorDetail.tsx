@@ -9,7 +9,7 @@ import {
 import { translate } from '@/i18n/i18n'
 import { formatUiRelativeTimeFromDate } from '@/i18n/relative-time-format'
 import { useAppStore } from '@/store'
-import { getTaskPageRepoSourceContext } from '../task-page-source-context'
+import { getTaskPageRepoSourceContext } from '../task-page/task-page-source-context'
 import { monitorReasonLabel } from './work-monitor-copy'
 import type { MonitorRow } from './work-monitor-model'
 import { WorkMonitorActivity } from './WorkMonitorActivity'

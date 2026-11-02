@@ -71,3 +71,14 @@ export function writeStormSettingsSync(dataFile: string, payload: Buffer): void 
   mkdirSync(dirname(file), { recursive: true })
   writeFileDurableSync(durableWriteTempPath(file), file, payload)
 }
+
+export function loadStormSettingsOverlay(
+  dataFile: string,
+  canonicalSettings: Record<string, unknown>
+) {
+  const saved = readStormSettings(dataFile)
+  return {
+    settings: defaultStormTaskProviders(canonicalSettings, saved),
+    needsSave: saved?.visibleTaskProvidersDefaultedForPlane !== true
+  }
+}

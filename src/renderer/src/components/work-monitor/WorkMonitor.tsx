@@ -25,7 +25,7 @@ import {
   getDefaultTaskRepoSelection,
   getTaskProjectPickerGroups,
   normalizeTaskRepoSelection
-} from '../task-page-default-repo-selection'
+} from '../task-page/task-page-default-repo-selection'
 import { useWorkMonitorData } from './use-work-monitor-data'
 import { useWorkMonitorAccounts } from './use-work-monitor-accounts'
 import { WorkMonitorAccountPicker } from './WorkMonitorAccountPicker'

@@ -40,9 +40,16 @@ describe('launchWorkItemDirect owner row', () => {
     mocks.store = {
       repos: [],
       worktreesByRepo: {},
+      sshConnectionStates: new Map(),
+      sshStateByEnvironment: new Map(),
+      // Why: a launch stops before creating anything on a server that has not reported its OS.
+      runtimeStatusByEnvironmentId: new Map([
+        ['env-b', { checkedAt: 1, status: { hostPlatform: 'linux' } }]
+      ]),
       settings: {},
       ensureDetectedAgents: vi.fn().mockResolvedValue([]),
       ensureRemoteDetectedAgents: vi.fn().mockResolvedValue([]),
+      ensureRuntimeDetectedAgents: vi.fn().mockResolvedValue([]),
       createWorktree: mocks.createWorktree
     }
   })
@@ -74,7 +81,10 @@ describe('launchWorkItemDirect owner row', () => {
       expect.anything(),
       'repo-1',
       'setup',
-      'runtime:env-b'
+      'runtime:env-b',
+      undefined,
+      expect.any(Function),
+      undefined
     )
     expect(mocks.callRuntimeRpc).toHaveBeenCalledWith(
       { kind: 'environment', environmentId: 'env-b' },
@@ -84,6 +94,9 @@ describe('launchWorkItemDirect owner row', () => {
     )
     expect(mocks.resolvePrBase).not.toHaveBeenCalled()
     expect(mocks.createWorktree.mock.calls[0]?.at(-1)).toEqual({ executionHostId: 'runtime:env-b' })
+    // Wait for the created workspace to ask its server for agents; never probe this client instead (#29599).
+    expect(mocks.store.ensureRuntimeDetectedAgents).not.toHaveBeenCalled()
+    expect(mocks.store.ensureDetectedAgents).not.toHaveBeenCalled()
   })
 
   it('asks the user instead of tie-breaking by focus when two hosts share the repo id', async () => {

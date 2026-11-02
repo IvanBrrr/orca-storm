@@ -6,7 +6,7 @@ import type {
   PlaneWorkItem
 } from '../../../../shared/plane-types'
 import { mapSettledWithConcurrency } from '../../../../shared/map-with-concurrency'
-import { getTaskPageRepoSourceContext } from '../task-page-source-context'
+import { getTaskPageRepoSourceContext } from '../task-page/task-page-source-context'
 import {
   planeListProjects,
   planeListWorkItems,

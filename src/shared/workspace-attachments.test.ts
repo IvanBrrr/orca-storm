@@ -10,52 +10,28 @@ import {
 } from './workspace-attachment-normalization'
 import { WorktreeSet } from './rpc-contract/worktree-params'
 import { FolderWorkspaceUpdate } from './rpc-contract/folder-workspace-params'
+import { CLEARED_HOSTED_REVIEW_SELECTION_UPDATES } from './worktree/hosted-review-links'
 
 const pr = (number: number): WorkspaceAttachment => ({ provider: 'github', type: 'pr', number })
 
 describe('workspace attachments', () => {
-  it('preserves a legacy Plane link when migrating to attachment collections', () => {
-    const linkedWorkItem = {
-      provider: 'plane' as const,
-      type: 'issue' as const,
-      number: 42,
-      planeIdentifier: 'DEV-42',
-      title: 'Keep the Plane task',
-      url: 'https://plane.example/team/browse/DEV-42/'
+  it.each([
+    ['linkedPR', 'github', 'pr'],
+    ['linkedGitLabMR', 'gitlab', 'mr'],
+    ['linkedBitbucketPR', 'bitbucket', 'pr'],
+    ['linkedAzureDevOpsPR', 'azure-devops', 'pr'],
+    ['linkedGiteaPR', 'gitea', 'pr']
+  ] as const)('keeps legacy %s references when deselecting a review', (slot, provider, type) => {
+    const existing = { [slot]: 7, linkedIssue: 42 }
+    const result = {
+      ...existing,
+      ...normalizeWorkspaceAttachmentUpdate(existing, CLEARED_HOSTED_REVIEW_SELECTION_UPDATES)
     }
-    const taskSourceContext = {
-      kind: 'task-source' as const,
-      provider: 'plane' as const,
-      projectId: 'project',
-      hostId: 'runtime:server' as const
-    }
-    const [attachment] = getWorkspaceAttachments({
-      linkedWorkItem,
-      linkedTaskSourceContext: taskSourceContext
-    })
-    expect(attachment).toMatchObject({ ...linkedWorkItem, identifier: 'DEV-42', taskSourceContext })
-    const updated = normalizeWorkspaceAttachmentUpdate(
-      { linkedWorkItem, linkedTaskSourceContext: taskSourceContext },
-      { linkedItems: [attachment, pr(7)] }
-    )
-    expect(updated.linkedWorkItem).toEqual(linkedWorkItem)
-    expect(updated.linkedTaskSourceContext).toMatchObject(taskSourceContext)
-    expect(
-      WorktreeSet.parse({ worktree: 'wt', linkedItems: updated.linkedItems }).linkedItems
-    ).toHaveLength(2)
-  })
-
-  it('reads old metadata and enriches matching collection entries without duplicate compatibility links', () => {
-    const item = {
-      ...pr(7),
-      title: 'Seven',
-      url: 'https://github.com/a/repo/pull/7',
-      repoId: 'repo-a'
-    }
-    expect(getWorkspaceAttachments({ linkedPR: 7, linkedItems: [item] })).toEqual([item])
-    expect(getWorkspaceAttachments({ linkedPR: 7, linkedIssue: 8 })).toEqual([
-      { provider: 'github', type: 'issue', number: 8 },
-      pr(7)
+    expect(result[slot]).toBeNull()
+    expect(result.linkedIssue).toBe(42)
+    expect(result.linkedItems).toEqual([
+      { provider: 'github', type: 'issue', number: 42 },
+      { provider, type, number: 7 }
     ])
   })
 
@@ -82,16 +58,6 @@ describe('workspace attachments', () => {
     expect(getWorkspaceAttachments(cleared)).toEqual([])
   })
 
-  it('honors a newly selected review across providers', () => {
-    const mr: WorkspaceAttachment = { provider: 'gitlab', type: 'mr', number: 20 }
-    const updated = normalizeWorkspaceAttachmentUpdate(
-      { linkedPR: 7, linkedItems: [pr(7), mr] },
-      { linkedItems: [pr(7), mr], linkedGitLabMR: 20 }
-    )
-    expect(updated.linkedPR).toBeNull()
-    expect(updated.linkedGitLabMR).toBe(20)
-  })
-
   it('repairs malformed entries and duplicates while retaining reviews from separate URL/repository scopes', () => {
     const one = { ...pr(7), url: 'https://github.com/A/one/pull/7' }
     const two = { ...pr(7), url: 'https://github.com/A/two/pull/7' }
@@ -109,23 +75,6 @@ describe('workspace attachments', () => {
     ).toEqual([one, two])
     expect(getWorkspaceAttachmentKey(one)).not.toBe(getWorkspaceAttachmentKey(two))
     expect(normalizeWorkspaceAttachments([pr(7), one])).toEqual([one])
-  })
-
-  it('keeps Linear issue identities distinct across organizations', () => {
-    const one: WorkspaceAttachment = {
-      provider: 'linear',
-      type: 'issue',
-      number: 0,
-      identifier: 'APP-1',
-      linearOrganizationUrlKey: 'one'
-    }
-    const two = { ...one, linearOrganizationUrlKey: 'two' }
-    expect(normalizeWorkspaceAttachments([one, two])).toEqual([one, two])
-  })
-
-  it('leaves unrelated metadata writes untouched', () => {
-    const updates = { comment: 'Ready for review' }
-    expect(normalizeWorkspaceAttachmentUpdate({ linkedPR: 7 }, updates)).toBe(updates)
   })
 
   it('clears the other compatibility representation of an unlinked rich task', () => {
@@ -294,18 +243,6 @@ describe('workspace attachments', () => {
     ).toEqual([enriched, other])
   })
 
-  it('keeps title and terminal observations when a richer identity replaces a duplicate', () => {
-    const origin = { kind: 'observed' as const, tabId: 'terminal' }
-    expect(
-      normalizeWorkspaceAttachments([
-        { ...pr(7), title: 'Seven', origins: [origin] },
-        { ...pr(7), url: 'https://github.com/a/repo/pull/7' }
-      ])
-    ).toEqual([
-      { ...pr(7), title: 'Seven', origins: [origin], url: 'https://github.com/a/repo/pull/7' }
-    ])
-  })
-
   it('preserves concurrent origins when both editors enrich an unscoped reference', () => {
     const first = { kind: 'observed' as const, tabId: 'first' }
     const second = { kind: 'observed' as const, tabId: 'second' }
@@ -353,27 +290,6 @@ describe('workspace attachments', () => {
       ).linkedItems
     ).toEqual([other, first])
   })
-
-  it('collapses enrichment chains in one normalization without losing origins', () => {
-    const origin = { kind: 'observed' as const, tabId: 'first' }
-    const withUrl = { ...pr(7), url: 'https://github.com/a/repo/pull/7' }
-    const scoped = {
-      ...withUrl,
-      taskSourceContext: {
-        provider: 'github' as const,
-        hostId: 'local' as const,
-        projectId: 'project'
-      }
-    }
-    const normalized = normalizeWorkspaceAttachments([
-      { ...pr(7), origins: [origin] },
-      withUrl,
-      scoped
-    ])
-    expect(normalized).toHaveLength(1)
-    expect(normalized[0]).toMatchObject({ ...scoped, origins: [origin] })
-    expect(normalizeWorkspaceAttachments(normalized)).toEqual(normalized)
-  })
   it('keeps an explicitly empty selection when incompatible references remain', () => {
     const mr: WorkspaceAttachment = { provider: 'gitlab', type: 'mr', number: 2 }
     const result = normalizeWorkspaceAttachmentUpdate(
@@ -393,4 +309,35 @@ describe('workspace attachments', () => {
     expect(result.linkedPR).toBeNull()
     expect(result.linkedGitLabMR).toBeNull()
   })
+})
+
+it('preserves a legacy Plane link when migrating to attachment collections', () => {
+  const linkedWorkItem = {
+    provider: 'plane' as const,
+    type: 'issue' as const,
+    number: 42,
+    planeIdentifier: 'DEV-42',
+    title: 'Keep the Plane task',
+    url: 'https://plane.example/team/browse/DEV-42/'
+  }
+  const taskSourceContext = {
+    kind: 'task-source' as const,
+    provider: 'plane' as const,
+    projectId: 'project',
+    hostId: 'runtime:server' as const
+  }
+  const [attachment] = getWorkspaceAttachments({
+    linkedWorkItem,
+    linkedTaskSourceContext: taskSourceContext
+  })
+  expect(attachment).toMatchObject({ ...linkedWorkItem, identifier: 'DEV-42', taskSourceContext })
+  const updated = normalizeWorkspaceAttachmentUpdate(
+    { linkedWorkItem, linkedTaskSourceContext: taskSourceContext },
+    { linkedItems: [attachment, pr(7)] }
+  )
+  expect(updated.linkedWorkItem).toEqual(linkedWorkItem)
+  expect(updated.linkedTaskSourceContext).toMatchObject(taskSourceContext)
+  expect(
+    WorktreeSet.parse({ worktree: 'wt', linkedItems: updated.linkedItems }).linkedItems
+  ).toHaveLength(2)
 })

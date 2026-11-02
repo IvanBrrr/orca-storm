@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Repo } from '../../../../shared/repo-types'
 import type { PlaneConnectionStatus } from '../../../../shared/plane-types'
 import { useAppStore } from '@/store'
-import { buildSelectedReposKey } from '../task-page-work-item-pagination'
-import { getTaskPageRepoSourceContext } from '../task-page-source-context'
+import { buildSelectedReposKey } from '../task-page/task-page-work-item-pagination'
+import { getTaskPageRepoSourceContext } from '../task-page/task-page-source-context'
 import { loadMonitorSnapshot, type MonitorSnapshot } from './work-monitor-load'
 
 export function useWorkMonitorData(

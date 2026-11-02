@@ -1,3 +1,4 @@
+import { useSmartWorkspacePlaneSearch } from './use-smart-workspace-plane-search'
 import { resolveWorkItemSourceRow } from './work-item-source-selection'
 import { useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -39,7 +40,19 @@ export function useWorkItemSourceSearch({
     repoBackedSearchRepos,
     crossRepoSwitchTarget
   }
-  const foundation = useWorkItemSourceFoundation(normalizedProps)
+  const baseFoundation = useWorkItemSourceFoundation(normalizedProps)
+  const planeSearch = useSmartWorkspacePlaneSearch({
+    repo: baseFoundation.selectedRepo,
+    query: baseFoundation.debouncedQuery,
+    enabled:
+      Boolean(props.planeEnabled) &&
+      !disabled &&
+      !textOnly &&
+      !props.sourceSelected &&
+      baseFoundation.mode === 'smart' &&
+      !baseFoundation.jiraSource.intent
+  })
+  const foundation = { ...baseFoundation, ...planeSearch }
   const { linearLoading, setLinearUrlLoadingFeedbackQuery } = foundation
   const linearUrlIntent = useMemo(
     () => parseBoundedSmartWorkspaceLinearIssueUrlIntent(foundation.value),

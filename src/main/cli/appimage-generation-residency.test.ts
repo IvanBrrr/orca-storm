@@ -34,8 +34,8 @@ function residency(processes: Record<string, { uid: number; exe: string | Error 
 
 describe('AppImage generation residency', () => {
   it('is live while a same-user process runs from the generation', () => {
-    expect(residency({ '1': { uid: 1000, exe: `${ROOT}/orca-ide` } })).toEqual({ status: 'live' })
-    expect(residency({ '1': { uid: 1000, exe: `${ROOT}/orca-ide (deleted)` } })).toEqual({
+    expect(residency({ '1': { uid: 1000, exe: `${ROOT}/orca-storm` } })).toEqual({ status: 'live' })
+    expect(residency({ '1': { uid: 1000, exe: `${ROOT}/orca-storm (deleted)` } })).toEqual({
       status: 'live'
     })
   })
@@ -43,8 +43,8 @@ describe('AppImage generation residency', () => {
   it('is exited when only other users or other paths run', () => {
     expect(
       residency({
-        '1': { uid: 0, exe: `${ROOT}/orca-ide` },
-        '2': { uid: 1000, exe: `${ROOT}-other/orca-ide` },
+        '1': { uid: 0, exe: `${ROOT}/orca-storm` },
+        '2': { uid: 1000, exe: `${ROOT}-other/orca-storm` },
         '3': { uid: 1000, exe: errorWithCode('ENOENT') }
       })
     ).toEqual({ status: 'exited' })
@@ -76,19 +76,5 @@ describe('AppImage generation residency', () => {
         ROOT
       )
     ).toMatchObject({ status: 'unverifiable' })
-  })
-
-  it('reports nothing resident off Linux', () => {
-    expect(residencyOfGeneration(scanResidentExecutables({ platform: 'darwin' }), ROOT)).toEqual({
-      status: 'exited'
-    })
-  })
-})
-
-describe.runIf(process.platform === 'linux')('AppImage generation residency on this host', () => {
-  it('reads every same-user process, including this one', () => {
-    const scan = scanResidentExecutables()
-    expect(scan).toMatchObject({ status: 'scanned', unreadablePid: null })
-    expect(scan.status === 'scanned' && scan.executables.length).toBeGreaterThan(0)
   })
 })

@@ -19,7 +19,10 @@ import {
 import { RESULT_LIMIT, type RowEntry } from './smart-workspace-name-field-model'
 import type { useWorkItemSourceFoundation } from './use-work-item-source-foundation'
 
-type Foundation = ReturnType<typeof useWorkItemSourceFoundation>
+import type { useSmartWorkspacePlaneSearch } from './use-smart-workspace-plane-search'
+
+type Foundation = ReturnType<typeof useWorkItemSourceFoundation> &
+  Partial<ReturnType<typeof useSmartWorkspacePlaneSearch>>
 
 function isTypedTextSourceRow(row: RowEntry): boolean {
   return row.kind === 'use-name' || row.kind === 'create-branch'
@@ -46,6 +49,7 @@ export function useWorkItemSourcePresentation(
     gitlabItems,
     jiraIssues,
     linearAvailable,
+    linearStatusChecked,
     linearIssues,
     commandValue,
     setCommandValue,
@@ -112,7 +116,7 @@ export function useWorkItemSourcePresentation(
         debouncedQuery
       }),
       planeRows: getVisibleHeldProviderResults({
-        items: foundation.planeRows,
+        items: foundation.planeRows ?? [],
         value,
         debouncedQuery
       }),
@@ -219,11 +223,12 @@ export function useWorkItemSourcePresentation(
     }
     return null
   }, [jiraSource.intent, linearAvailable, rows, value])
+  // Why: a slow host status read must not let Enter accept a pasted Linear URL as plain text.
   const unresolvedLinearUrlIntent =
     linearUrlIntentOwnsInput &&
-    linearAvailable &&
     sourceIntent !== 'linear' &&
-    (linearLoading || settledLinearUrlQuery !== linearQuery.trim())
+    (!linearStatusChecked ||
+      (linearAvailable && (linearLoading || settledLinearUrlQuery !== linearQuery.trim())))
   const blockingTaskUrlResolution = isBlockingTaskUrlResolution({
     sourceIntent: sourceIntent === 'github' || sourceIntent === 'gitlab' ? sourceIntent : null,
     isQueryStale,
@@ -254,7 +259,7 @@ export function useWorkItemSourcePresentation(
       branchesLoading ||
       visibleLinearLoading ||
       jiraLoading ||
-      foundation.planeLoading
+      Boolean(foundation.planeLoading)
   // Why: only spin on first load, not refreshes with retained rows.
   const showSearchSpinner = loading && searchResultRows.length === 0
   const ActiveInputIcon =

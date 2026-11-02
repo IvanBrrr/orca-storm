@@ -1,21 +1,23 @@
-// Why: 1.4.184 registered `conhost.exe --headless <cmd> /d /c <script>` as the Windows
-// launcher. conhost is the ConPTY server, not a no-window wrapper: it re-hosts the child
-// on a pseudoconsole, so the JSON Claude Code pipes in never reaches the script and the
-// curl POST carries no payload. Shape, exit-code and stdout assertions all stayed green
-// through it, because none of them ever piped a payload. This suite pipes one and follows
-// it to the listener, so a launcher that takes stdin away from the hook fails here (#14818).
-// Every agent that registers a managed .cmd runs here under the shell its vendor uses.
+// Real payload delivery catches conhost losing stdin and code-page corruption missed by shape assertions.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { runProcess } from '@orca/process-host'
 import { createServer, type Server } from 'node:http'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { removeTreeSync } from '../../shared/windows-transient-lock-removal'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import type * as osModule from 'node:os'
+import type * as NativeHookExecutableModule from './windows-native-hook-executable'
 
-const { homedirMock } = vi.hoisted(() => ({
-  homedirMock: vi.fn<() => string>()
+const { homedirMock, bundledHook } = vi.hoisted(() => {
+  const bundledHook: { path: string | null } = { path: null }
+  return { homedirMock: vi.fn<() => string>(), bundledHook }
+})
+
+// Exercise the built binary without packaged resource lookup.
+vi.mock('./windows-native-hook-executable', async (importOriginal) => ({
+  ...(await importOriginal<typeof NativeHookExecutableModule>()),
+  resolveBundledWindowsNativeHookExecutable: () => bundledHook.path
 }))
 
 vi.mock('electron', () => ({
@@ -34,20 +36,28 @@ vi.mock('os', async (importOriginal) => {
 
 import { ClaudeHookService } from '../claude/hook-service'
 import { CommandCodeHookService } from '../command-code/hook-service'
+import { CopilotHookService } from '../copilot/hook-service'
 import { DroidHookService } from '../droid/hook-service'
+import { DevinHookService } from '../devin/hook-service'
 import { DshHookService } from '../dsh/hook-service'
 import { GeminiHookService } from '../gemini/hook-service'
+import { GrokHookService } from '../grok/hook-service'
+import { KimiHookService } from '../kimi/hook-service'
 import { KiroHookService } from '../kiro/hook-service'
 import { MuseHookService } from '../muse/hook-service'
 import { getMuseManagedHooksPath } from '../muse/hook-settings'
+import { zcodeHookService } from '../zcode/hook-service'
 import { readHooksJson, WINDOWS_CMD_SAFE_PATH, wrapWindowsHookCommand } from './installer-utils'
 import { getConfigPath, getWindowsManagedLifecycleHook } from '../claude/hook-settings'
 import { findGitBash } from './windows-git-bash-path.test-fixture'
+import {
+  buildWindowsNativeHookExecutable,
+  WINDOWS_NATIVE_HOOK_BUILD_TIMEOUT_MS
+} from './windows-native-hook-exe.test-fixture'
 
 const PANE_KEY = 'tab-1:leaf-1'
 const HOOK_TOKEN = 'payload-delivery-token'
-// Why: exercise the sizes and bytes a real hook carries — a multi-KB body crosses the pipe
-// in several chunks, and non-ASCII catches a launcher that recodes stdin through a code page.
+// Multiple chunks and non-ASCII expose pipe truncation and code-page conversion.
 const PAYLOAD = JSON.stringify({
   session_id: 'a3f9c1e0-payload-delivery',
   hook_event_name: 'PreToolUse',
@@ -56,7 +66,12 @@ const PAYLOAD = JSON.stringify({
   transcript: 'y'.repeat(4096)
 })
 
-type HookPost = { payload: string | null; paneKey: string | null; token: string | null }
+type HookPost = {
+  payload: string | null
+  paneKey: string | null
+  token: string | null
+  hookEventName: string | null
+}
 
 async function startHookListener(): Promise<{
   server: Server
@@ -76,7 +91,8 @@ async function startHookListener(): Promise<{
       posts.push({
         payload: form.get('payload'),
         paneKey: form.get('paneKey'),
-        token: typeof token === 'string' ? token : null
+        token: typeof token === 'string' ? token : null,
+        hookEventName: form.get('hookEventName')
       })
       res.writeHead(200, { 'content-type': 'application/json' })
       res.end('{}')
@@ -147,21 +163,61 @@ const POWERSHELL_PLAIN: Runner = {
   program: () => POWERSHELL,
   args: (command) => ['-NoProfile', '-Command', command]
 }
+function findPwsh(): string | undefined {
+  const candidates = [
+    join(process.env.ProgramFiles ?? 'C:\\Program Files', 'PowerShell', '7', 'pwsh.exe'),
+    join(process.env.LOCALAPPDATA ?? '', 'Microsoft', 'WindowsApps', 'pwsh.exe')
+  ]
+  // lstat: the Store install is an app-execution alias that existsSync cannot follow.
+  return candidates.find((candidate) => lstatSync(candidate, { throwIfNoEntry: false }))
+}
+// Copilot's `<pwsh|powershell> -nop -nol -c <command>`; pwsh only where it is installed.
+const COPILOT_RUNNERS: Runner[] = [POWERSHELL, findPwsh()].flatMap((program) =>
+  program
+    ? [
+        {
+          name: `${basename(program)} (Copilot)`,
+          program: () => program,
+          args: (c: string) => ['-nop', '-nol', '-c', c]
+        }
+      ]
+    : []
+)
+// CPython's shell=True: `{ComSpec} /c "{command}"`, without `/d`.
+const CMD_PYTHON_SHELL: Runner = {
+  name: 'cmd.exe (Python shell=True)',
+  program: () => CMD,
+  args: (command) => ['/c', `"${command}"`],
+  verbatim: true
+}
 
-type Entry = { command?: string; hooks?: { command?: string }[] }
+// Orca's TOML basic strings use only escapes that a JSON string decodes identically.
+function readTomlEventCommands(path: string, event: string): string[] {
+  const block = new RegExp(`^event = "${event}"\\r?\\ncommand = ("(?:[^"\\\\]|\\\\.)*")$`, 'gm')
+  return [...readFileSync(path, 'utf8').matchAll(block)].map((match) =>
+    String(JSON.parse(match[1]))
+  )
+}
+
+type Entry = { command?: string; powershell?: string; hooks?: { command?: string }[] }
 const commandsOf = (entries: Entry[] | undefined): (string | undefined)[] =>
   (entries ?? []).flatMap((entry) =>
-    entry.hooks ? entry.hooks.map((h) => h.command) : entry.command
+    entry.hooks ? entry.hooks.map((h) => h.command) : (entry.command ?? entry.powershell)
   )
 
 function readEvent(path: string, event: string): (string | undefined)[] {
   return commandsOf(JSON.parse(readFileSync(path, 'utf8')).hooks?.[event])
 }
 
+// The pre-forward-slash bare path: Git Bash strips its backslashes and exits 127.
+const legacyBackslashEntry = (home: string, script: string): Entry => ({
+  hooks: [{ command: join(home, '.orca', 'agent-hooks', script) }]
+})
+
 function writeHooks(
   path: string,
   hooks: Record<string, Entry[]>,
-  extra: { name?: string } = {}
+  extra: { name?: string; version?: number } = {}
 ): void {
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, JSON.stringify({ ...extra, hooks }))
@@ -172,11 +228,11 @@ type Provider = {
   script: string
   stdout: string
   install: () => { state: string }
-  /** Managed commands registered for the event the row runs; exactly one is expected. */
   commands: (home: string) => (string | undefined)[]
-  /** Seeds the pre-#27717 encoded registration so install must replace it, not add to it. */
+  /** Seed legacy encoded registration to verify replacement without duplication. */
   seedStale?: (home: string, stale: string) => void
   runners?: Runner[]
+  hookEventName?: string
 }
 
 const PROVIDERS: Provider[] = [
@@ -186,6 +242,18 @@ const PROVIDERS: Provider[] = [
     stdout: '{}',
     install: () => new ClaudeHookService().install(),
     commands: () => commandsOf(readHooksJson(getConfigPath())?.hooks?.PreToolUse)
+  },
+  {
+    // A spaced home cannot carry the bare exe path, so that profile falls back to the `.cmd` hook.
+    name: 'Claude (orca-agent-hook.exe)',
+    script: 'orca-agent-hook.exe',
+    stdout: '{}',
+    install: () => {
+      bundledHook.path = buildWindowsNativeHookExecutable()
+      return new ClaudeHookService().install()
+    },
+    commands: () => commandsOf(readHooksJson(getConfigPath())?.hooks?.PreToolUse),
+    runners: [CMD_PLAIN, GIT_BASH, POWERSHELL_PLAIN]
   },
   {
     name: 'Muse',
@@ -254,6 +322,75 @@ const PROVIDERS: Provider[] = [
         { name: 'mine' }
       ),
     runners: [POWERSHELL_PLAIN, CMD_NODE_SHELL]
+  },
+  {
+    name: 'Kimi',
+    script: 'kimi-hook.cmd',
+    stdout: '',
+    install: () => new KimiHookService().install(),
+    commands: (home) =>
+      readTomlEventCommands(join(home, '.kimi-code', 'config.toml'), 'UserPromptSubmit'),
+    runners: [CMD_PYTHON_SHELL]
+  },
+  {
+    // One event stands in for all: each registration differs only in the event argument.
+    name: 'Copilot',
+    script: 'copilot-hook.cmd',
+    stdout: '{}',
+    install: () => new CopilotHookService().install(),
+    commands: (home) => readEvent(join(home, '.copilot', 'hooks', 'orca.json'), 'Stop'),
+    seedStale: (home, stale) =>
+      writeHooks(
+        join(home, '.copilot', 'hooks', 'orca.json'),
+        { Stop: [{ powershell: stale }] },
+        { version: 1 }
+      ),
+    runners: COPILOT_RUNNERS,
+    hookEventName: 'Stop'
+  },
+  {
+    // Grok spawns a one-token command directly, wraps a spaced one in PowerShell, or uses Git Bash.
+    name: 'Grok',
+    script: 'grok-hook.cmd',
+    stdout: '',
+    install: () => new GrokHookService().install(),
+    commands: (home) => readEvent(join(home, '.grok', 'hooks', 'orca-status.json'), 'Stop'),
+    seedStale: (home, stale) =>
+      writeHooks(join(home, '.grok', 'hooks', 'orca-status.json'), {
+        Stop: [{ hooks: [{ command: stale }] }, legacyBackslashEntry(home, 'grok-hook.cmd')]
+      }),
+    runners: [CMD_PLAIN, GIT_BASH, POWERSHELL_PLAIN]
+  },
+  {
+    name: 'Devin',
+    script: 'devin-hook.cmd',
+    stdout: '',
+    install: () => new DevinHookService().install(),
+    commands: (home) => readEvent(join(home, 'AppData', 'Roaming', 'devin', 'config.json'), 'Stop'),
+    seedStale: (home, stale) =>
+      writeHooks(join(home, 'AppData', 'Roaming', 'devin', 'config.json'), {
+        Stop: [{ hooks: [{ command: stale }] }, legacyBackslashEntry(home, 'devin-hook.cmd')]
+      }),
+    runners: [CMD_PLAIN, GIT_BASH, POWERSHELL_PLAIN]
+  },
+  {
+    // ZCode nests events one level deeper (`hooks.events`) and runs hooks through its own shell resolver.
+    name: 'ZCode',
+    script: 'zcode-hook.cmd',
+    stdout: '',
+    install: () => zcodeHookService.install(),
+    commands: (home) =>
+      commandsOf(
+        JSON.parse(readFileSync(join(home, '.zcode', 'cli', 'config.json'), 'utf8')).hooks?.events
+          ?.Stop
+      ),
+    seedStale: (home, stale) => {
+      const path = join(home, '.zcode', 'cli', 'config.json')
+      mkdirSync(dirname(path), { recursive: true })
+      const Stop = [{ hooks: [{ command: stale }] }, legacyBackslashEntry(home, 'zcode-hook.cmd')]
+      writeFileSync(path, JSON.stringify({ hooks: { enabled: true, events: { Stop } } }))
+    },
+    runners: [CMD_PLAIN, GIT_BASH, POWERSHELL_PLAIN]
   }
 ]
 
@@ -262,17 +399,12 @@ const CASES = PROVIDERS.flatMap((provider) =>
   ['user', 'user name'].map((homeName) => ({ ...provider, homeName }))
 )
 
-// Why: a developer box may set HKCU\...\Command Processor\AutoRun, which cmd.exe runs before
-// any .cmd — and MSYS spawns a .cmd without `/d`, so it fires on the Git Bash leg. Redirecting
-// USERPROFILE to a temp home makes the usual `%USERPROFILE%\.cmd_aliases.cmd` target vanish, and
-// cmd's "not recognized" lands on the hook's stderr. Seed an empty target so this suite measures
-// the launcher rather than the host's shell configuration.
+// Seed the redirected profile AutoRun target so host aliases cannot add cmd stderr noise.
 function seedCmdAutoRunTarget(home: string): void {
   writeFileSync(join(home, '.cmd_aliases.cmd'), '@echo off\r\n', 'utf8')
 }
 
-// Why: strip every inherited ORCA_* so an endpoint file from a live Orca can never redirect the
-// hook's POST away from this listener.
+// Inherited Orca endpoints must not redirect test payloads away from this listener.
 function hookEnvironment(extra: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const base = Object.fromEntries(
     Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith('ORCA_'))
@@ -281,8 +413,7 @@ function hookEnvironment(extra: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 }
 
 describe('Windows managed hook launcher', () => {
-  // Why: runs on every platform — the live delivery test below can only run on Windows, so
-  // this keeps a ConPTY host from being reintroduced unnoticed by a POSIX-only CI leg.
+  // Keep ConPTY shape coverage on hosts that cannot execute Windows delivery tests.
   it('does not re-host the hook on a pseudoconsole', () => {
     const hook = getWindowsManagedLifecycleHook(
       'C:\\Users\\alice\\.orca\\agent-hooks\\claude-hook.cmd'
@@ -298,6 +429,7 @@ describe.skipIf(process.platform !== 'win32')('Windows managed hook payload deli
 
   afterEach(() => {
     vi.unstubAllEnvs()
+    bundledHook.path = null
     server?.close()
     server = null
     homedirMock.mockImplementation(() => process.env.HOME ?? tmpdir())
@@ -317,7 +449,15 @@ describe.skipIf(process.platform !== 'win32')('Windows managed hook payload deli
       for (const name of ['USERPROFILE', 'HOME']) {
         vi.stubEnv(name, home)
       }
-      for (const name of ['XDG_CONFIG_HOME', 'KIRO_HOME', 'DSH_HOME']) {
+      vi.stubEnv('APPDATA', join(home, 'AppData', 'Roaming'))
+      for (const name of [
+        'XDG_CONFIG_HOME',
+        'KIRO_HOME',
+        'DSH_HOME',
+        'KIMI_CODE_HOME',
+        'COPILOT_HOME',
+        'GROK_HOME'
+      ]) {
         vi.stubEnv(name, undefined)
       }
       seedCmdAutoRunTarget(home)
@@ -325,18 +465,18 @@ describe.skipIf(process.platform !== 'win32')('Windows managed hook payload deli
       provider.seedStale?.(home, wrapWindowsHookCommand(scriptPath))
       expect(provider.install().state).toBe('installed')
 
-      // Why: assert nothing about the launcher's shape here — this test's whole value is
-      // that it fails for any launcher that loses the payload, named conhost or not.
       const commands = provider.commands(home)
       expect(commands, 'exactly one managed registration').toHaveLength(1)
       const registeredCommand = commands[0]
       if (!registeredCommand) {
         throw new Error(`Missing managed ${provider.name} command`)
       }
-      // ...with one exception: a cmd-safe profile must reach the script with no interpreter in
-      // front of it, or #18875's per-event PowerShell start-up has quietly come back.
+      // Cmd-safe paths must avoid per-event interpreter startup.
       if (WINDOWS_CMD_SAFE_PATH.test(scriptPath)) {
         expect(registeredCommand).not.toMatch(/powershell|-EncodedCommand/i)
+        if (provider.script.endsWith('.exe')) {
+          expect(registeredCommand).toBe(`${scriptPath.replaceAll('\\', '/')} claude`)
+        }
       } else {
         expect(registeredCommand).toMatch(/-EncodedCommand/)
       }
@@ -366,25 +506,69 @@ describe.skipIf(process.platform !== 'win32')('Windows managed hook payload deli
         expect(result.timedOut, `${runner.name} timed out`).toBe(false)
         expect(result.code, `${runner.name} exit code; stderr: ${result.stderr}`).toBe(0)
 
-        // Why: assert delivery before stdout so a launcher that swallows the payload fails
-        // on the symptom users report, not on some downstream difference in what it printed.
-        // Byte-exact, not "non-empty" — a pseudoconsole host delivers nothing, and a
-        // code-page-translating launcher delivers a corrupted body that still looks posted.
+        // Compare exact bytes to catch both discarded stdin and code-page corruption.
         expect(listener.posts.slice(before), `${runner.name} posts`).toEqual([
-          { payload: PAYLOAD, paneKey: PANE_KEY, token: HOOK_TOKEN }
+          {
+            payload: PAYLOAD,
+            paneKey: PANE_KEY,
+            token: HOOK_TOKEN,
+            hookEventName: provider.hookEventName ?? null
+          }
         ])
         expect(result.stderr, `${runner.name} stderr`).toBe('')
-        // Why: compat consumers gate the tool call on parseable stdout (#14818).
+        // Gate consumers require parseable stdout.
         expect(result.stdout.trim(), `${runner.name} stdout`).toBe(provider.stdout)
 
-        // Outside an Orca pane the hook exits without posting or waiting on stdin (#11549).
         const outsideOrca = await run(runner, hookEnvironment({ USERPROFILE: home, HOME: home }))
         expect(outsideOrca.timedOut, `${runner.name} outside Orca timed out`).toBe(false)
         expect(outsideOrca.code, `${runner.name} outside Orca exit code`).toBe(0)
         expect(listener.posts).toHaveLength(before + 1)
       }
-      // Why: several shell launches plus a real install can overrun the default under load.
+      // Allow several shell launches, installation, and a cold executable build.
     },
-    60_000
+    WINDOWS_NATIVE_HOOK_BUILD_TIMEOUT_MS
   )
+
+  // The control verifies profile-based AutoRun ran; printing it must not corrupt Copilot gate JSON.
+  it('Copilot answers exactly {} when the cmd AutoRun prints', async () => {
+    root = mkdtempSync(join(tmpdir(), 'orca-hook-autorun-'))
+    const home = join(root, 'user')
+    mkdirSync(home)
+    homedirMock.mockReturnValue(home)
+    for (const name of ['USERPROFILE', 'HOME']) {
+      vi.stubEnv(name, home)
+    }
+    vi.stubEnv('COPILOT_HOME', undefined)
+    writeFileSync(join(home, '.cmd_aliases.cmd'), '@echo autorun-noise\r\n', 'utf8')
+    expect(new CopilotHookService().install().state).toBe('installed')
+    const [command] = readEvent(join(home, '.copilot', 'hooks', 'orca.json'), 'PreToolUse')
+    if (!command) {
+      throw new Error('Missing managed Copilot PreToolUse command')
+    }
+    const env = hookEnvironment({ USERPROFILE: home, HOME: home })
+
+    const autoRun = await runProcess({ program: CMD, args: ['/c', 'rem'], env, timeoutMs: 15_000 })
+    for (const runner of COPILOT_RUNNERS) {
+      const result = await runProcess({
+        program: runner.program(),
+        args: runner.args(command),
+        env,
+        input: PAYLOAD,
+        timeoutMs: 15_000
+      })
+      expect(result.code, `${runner.name} exit code`).toBe(0)
+      expect(result.stdout, `${runner.name} stdout`).toBe('{}\r\n')
+    }
+    if (autoRun.stdout.includes('autorun-noise')) {
+      const bare = command.replace(/^\S+\/cmd\.exe \/d \/c /, '')
+      const control = await runProcess({
+        program: POWERSHELL,
+        args: ['-nop', '-nol', '-c', bare],
+        env,
+        input: PAYLOAD,
+        timeoutMs: 15_000
+      })
+      expect(control.stdout, 'without /d the AutoRun prints first').toContain('autorun-noise')
+    }
+  }, 60_000)
 })

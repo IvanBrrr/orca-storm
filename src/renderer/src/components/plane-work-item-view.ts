@@ -32,7 +32,7 @@ const PRIORITY_ORDER: Record<PlaneWorkItem['priority'], number> = {
   low: 3,
   none: 4
 }
-const KEY_COLLATOR = new Intl.Collator(undefined, { numeric: true })
+const KEY_COLLATOR = new Intl.Collator('en', { numeric: true })
 
 export function planeWorkItemOrderBy(view: PlaneWorkItemView): string {
   if (view.sortField === 'created' || view.sortField === 'updated') {

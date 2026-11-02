@@ -25,12 +25,12 @@ import type {
   NotificationDispatchRequest,
   StructuredNotificationRead
 } from '../../src/shared/notification-settings-types'
-import type { AgentJournalRenderItem } from '../../src/shared/agent-session-journal-types'
+import type { AgentJournalRenderItem } from '../../src/shared/agent-session/journal/agent-session-journal-types'
 import {
   agentSessionPromptAttentionKey,
   agentSessionAttentionSubjectPrefix,
   type AgentSessionAttentionEdge
-} from '../../src/shared/agent-session-attention'
+} from '../../src/shared/agent-session/agent-session-attention'
 import {
   RuntimeMobileNotificationController,
   type MobileNotificationEvent
@@ -42,12 +42,13 @@ import { makeUnifiedTab, makeWorktree } from '@/store/slices/store-test-helpers'
 import { captureAgentSubjectReads } from '@/attention/agent-subject-read-actions'
 import { useAppStore } from '@/store'
 import { StructuredAgentSessionAttentionBridge } from '@/components/native-chat/StructuredAgentSessionAttentionBridge'
-import type { AgentSessionExecutionLocation } from '../../src/shared/agent-session-record'
+import type { AgentSessionExecutionLocation } from '../../src/shared/agent-session/lifecycle/agent-session-record'
 
 describe('Delayed remote prompt delivery', () => {
   async function mountPausedRelay({ viewed = true, away = false } = {}) {
     const relayDirectory = join(fixture.directory, 'relay')
     const relay = new RuntimeMobileNotificationController()
+    fixture.relayControllers.push(relay)
     relay.configureDismissalStore(relayDirectory)
     const relayEvents: MobileNotificationEvent[] = []
     relay.onDispatched((event) => relayEvents.push(event))
@@ -408,6 +409,7 @@ describe('Remote prompt settlement', () => {
   async function mountRemoteRelay(options?: { promptStatus?: false; raise?: false }) {
     const relayDirectory = join(fixture.directory, 'relay')
     const relay = new RuntimeMobileNotificationController()
+    fixture.relayControllers.push(relay)
     relay.configureDismissalStore(relayDirectory)
     const delivery = createNotificationDeliveryService({
       readNotificationSettings: () => NOTIFICATION_SETTINGS,

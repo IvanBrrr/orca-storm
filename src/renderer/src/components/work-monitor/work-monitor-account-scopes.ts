@@ -1,5 +1,5 @@
 import type { Repo } from '../../../../shared/repo-types'
-import { getTaskPageRepoSourceContext } from '../task-page-source-context'
+import { getTaskPageRepoSourceContext } from '../task-page/task-page-source-context'
 
 export type MonitorAccountScope = {
   key: string

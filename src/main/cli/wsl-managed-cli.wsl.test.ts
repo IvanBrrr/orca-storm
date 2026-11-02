@@ -8,7 +8,7 @@ import { buildWslExecArgs } from '../../shared/wsl-login-shell-command'
 import { installFakeAppEnvironment } from '../../../config/scripts/vitest-host-ports-setup'
 import { addOrcaWslInteropEnv } from '../pty/wsl-orca-env'
 import { getManagedWslCliDir } from './wsl-managed-cli'
-import { buildLocalShellReadyWrapperFiles } from '../providers/local-pty-shell-ready-wrapper-fileset'
+import { buildLocalShellReadyWrapperFiles } from '../providers/local-pty/local-pty-shell-ready-wrapper-fileset'
 
 // Explicit opt-in: never require a developer's WSL installation for unit tests.
 const enabled = process.platform === 'win32' && process.env.ORCA_TEST_MANAGED_WSL === '1'
@@ -46,7 +46,7 @@ async function withManagedCli(
     wsl([
       'sh',
       '-c',
-      'for file in "$HOME/.profile" "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.zshrc" "$HOME/.zprofile" "$HOME/.zshenv" "$HOME/.local/bin/orca" "$HOME/.local/bin/orca-ide" "$HOME/.local/bin/orca-dev" "$HOME/.local/share/orca/orca-wsl-bridge.ps1"; do if [ -f "$file" ]; then sha256sum "$file"; fi; done; printf "PATH=%s\\n" "$PATH"'
+      'for file in "$HOME/.profile" "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.zshrc" "$HOME/.zprofile" "$HOME/.zshenv" "$HOME/.local/bin/orca" "$HOME/.local/bin/orca-storm" "$HOME/.local/bin/orca-dev" "$HOME/.local/share/orca/orca-wsl-bridge.ps1"; do if [ -f "$file" ]; then sha256sum "$file"; fi; done; printf "PATH=%s\\n" "$PATH"'
     ])
   try {
     const before = await snapshot()
@@ -101,7 +101,6 @@ it.skipIf(!enabled)(
       expect((await shell('orca-dev --exit')).code).toBe(23)
 
       env.ORCA_WSL_CLI_DIR = join(root, 'missing-cli')
-      // An unusable CLI warns but never blocks the shell.
       const missing = await shell('echo SHELL_CONTINUED')
       expect(missing.code).toBe(0)
       expect(missing.stdout).toContain('SHELL_CONTINUED')
