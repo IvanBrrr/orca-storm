@@ -6,6 +6,7 @@ import {
   buildGitLabWorkspaceSource,
   buildLinearWorkspaceSource,
   buildJiraWorkspaceSource,
+  buildPlaneWorkspaceSource,
   type WorkspaceSourceLinkedItem
 } from '../../../../shared/new-workspace/workspace-source'
 import { parseGitHubIssueOrPRLink } from '../../../../shared/github/links'
@@ -46,6 +47,13 @@ export function resolveWorkItemSourceRow(
       url,
       repoId,
       taskSourceContext: context ? { ...context, providerIdentity: identity } : undefined
+    }
+  }
+  if (row.kind === 'plane') {
+    return {
+      ...buildPlaneWorkspaceSource(row.issue),
+      identifier: row.issue.key,
+      taskSourceContext: row.sourceContext
     }
   }
   if (row.kind === 'linear') {

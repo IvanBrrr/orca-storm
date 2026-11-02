@@ -14,6 +14,7 @@ export function useSmartWorkspaceNameFieldController(props: SmartWorkspaceNameFi
   const search = useWorkItemSourceSearch({
     ...props,
     typedTextEnabled: true,
+    planeEnabled: Boolean(props.onPlaneIssueSelect),
     sourceSelected: props.selectedSource !== null,
     gitlabEnabled: Boolean(props.onGitLabItemSelect)
   })

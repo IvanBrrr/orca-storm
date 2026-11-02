@@ -1,3 +1,4 @@
+import type { PlaneWorkItem } from '../../../../shared/plane-types'
 import type React from 'react'
 import type { useAppStore } from '@/store'
 import type { parseGitHubIssueOrPRLink, RepoSlug } from '@/lib/github-links'
@@ -26,6 +27,10 @@ export type SmartWorkspaceNameFieldProps = {
   onGitLabItemSelect?: (item: GitLabWorkItem) => void
   onBranchSelect: (refName: string, localBranchName: string) => void
   onLinearIssueSelect: (issue: LinearIssue) => void
+  onPlaneIssueSelect?: (
+    issue: Pick<PlaneWorkItem, 'key' | 'title' | 'url'>,
+    sourceContext: TaskSourceContext
+  ) => void
   onJiraIssueSelect?: (issue: JiraIssue, sourceContext: TaskSourceContext) => void
   onOpenJiraSettings?: () => void
   selectedSource: SmartWorkspaceNameSelection | null
@@ -106,7 +111,12 @@ export type WorkItemSourceSearchProps = Pick<
   | 'gitlabSourceContext'
   | 'linearSourceContext'
   | 'jiraSourceContext'
-> & { sourceSelected?: boolean; gitlabEnabled?: boolean; typedTextEnabled?: boolean }
+> & {
+  sourceSelected?: boolean
+  gitlabEnabled?: boolean
+  typedTextEnabled?: boolean
+  planeEnabled?: boolean
+}
 export type NormalizedWorkItemSourceSearchProps = WorkItemSourceSearchProps & {
   disabled: boolean
   textOnly: boolean

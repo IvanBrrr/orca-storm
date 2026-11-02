@@ -1,3 +1,4 @@
+import type { PlaneWorkItem } from '../../../../shared/plane-types'
 import type RepoCombobox from '@/components/repo/RepoCombobox'
 import type { NewWorkspaceProjectOption } from '@/lib/new-workspace-project-options'
 import type {
@@ -80,6 +81,10 @@ export type NewWorkspaceComposerCardProps = {
   smartNameMode?: SmartNameMode
   onSmartLinearIssueSelect: (issue: LinearIssue) => void
   onSmartJiraIssueSelect?: (issue: JiraIssue, sourceContext: TaskSourceContext) => void
+  onSmartPlaneIssueSelect?: (
+    issue: Pick<PlaneWorkItem, 'key' | 'title' | 'url'>,
+    sourceContext: TaskSourceContext
+  ) => void
   onOpenJiraSettings?: () => void
   smartNameSelection: SmartWorkspaceNameSelection | null
   onClearSmartNameSelection: () => void

@@ -111,6 +111,11 @@ export function useWorkItemSourcePresentation(
         value,
         debouncedQuery
       }),
+      planeRows: getVisibleHeldProviderResults({
+        items: foundation.planeRows,
+        value,
+        debouncedQuery
+      }),
       jiraIntent: jiraSource.intent,
       jiraIssue: jiraSource.issue,
       jiraIssues: getVisibleHeldProviderResults({
@@ -139,6 +144,7 @@ export function useWorkItemSourcePresentation(
       : results.filter((row) => !isTypedTextSourceRow(row))
   }, [
     foundation.typedTextEnabled,
+    foundation.planeRows,
     branches,
     branchResultsSource,
     debouncedQuery,
@@ -175,7 +181,7 @@ export function useWorkItemSourcePresentation(
   const isQueryStale =
     !linearUrlIntentOwnsInput && trimmedValue.length > 0 && trimmedDebouncedQuery !== trimmedValue
   // Why: unambiguous refs highlight their source row instead of the typed-text fallback.
-  const sourceIntent = useMemo<'github' | 'gitlab' | 'linear' | 'jira' | null>(() => {
+  const sourceIntent = useMemo<'github' | 'gitlab' | 'linear' | 'jira' | 'plane' | null>(() => {
     if (!isSmartWorkspaceSourceQueryWithinLimit(value)) {
       return null
     }
@@ -191,6 +197,13 @@ export function useWorkItemSourcePresentation(
     }
     if (parseGitLabIssueOrMRLink(trimmed) !== null) {
       return 'gitlab'
+    }
+    if (
+      rows.some(
+        (row) => row.kind === 'plane' && row.issue.key.toLowerCase() === trimmed.toLowerCase()
+      )
+    ) {
+      return 'plane'
     }
     if (linearAvailable) {
       const linearIntent = parseBoundedSmartWorkspaceLinearIssueInput(trimmed)
@@ -236,7 +249,12 @@ export function useWorkItemSourcePresentation(
     linearLoading && (!linearUrlIntentOwnsInput || showLinearUrlLoadingFeedback)
   const loading = jiraSource.intent
     ? jiraSource.loading
-    : githubLoading || gitlabLoading || branchesLoading || visibleLinearLoading || jiraLoading
+    : githubLoading ||
+      gitlabLoading ||
+      branchesLoading ||
+      visibleLinearLoading ||
+      jiraLoading ||
+      foundation.planeLoading
   // Why: only spin on first load, not refreshes with retained rows.
   const showSearchSpinner = loading && searchResultRows.length === 0
   const ActiveInputIcon =

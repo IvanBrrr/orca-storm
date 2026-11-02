@@ -11,6 +11,7 @@ import { useJiraSourceConnection } from './use-jira-source-connection'
 import { useJiraUrlSource } from './use-jira-url-source'
 import { useLinearSourceConnection } from './use-linear-source-connection'
 import { useSmartWorkspaceFieldAvailability } from './use-smart-workspace-field-availability'
+import { useSmartWorkspacePlaneSearch } from './use-smart-workspace-plane-search'
 import { useWorkItemSourceState } from './use-work-item-source-state'
 
 export function useWorkItemSourceFoundation(props: NormalizedWorkItemSourceSearchProps) {
@@ -178,7 +179,20 @@ export function useWorkItemSourceFoundation(props: NormalizedWorkItemSourceSearc
     jiraSourceConnected
   })
 
+  const planeSearch = useSmartWorkspacePlaneSearch({
+    repo: selectedRepo,
+    query: state.debouncedQuery,
+    enabled:
+      Boolean(props.planeEnabled) &&
+      !disabled &&
+      !textOnly &&
+      !sourceSelected &&
+      state.mode === 'smart' &&
+      !jiraSource.intent
+  })
+
   return {
+    ...planeSearch,
     ...props,
     ...state,
     ...availability,

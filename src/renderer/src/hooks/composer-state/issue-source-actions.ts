@@ -1,3 +1,4 @@
+import type { PlaneWorkItem } from '../../../../shared/plane-types'
 import type { ComposerModel } from './composer-model'
 
 type IssueSourceActionsInput = Pick<
@@ -51,6 +52,7 @@ import {
 } from '@/lib/new-workspace'
 import {
   buildJiraWorkspaceSource,
+  buildPlaneWorkspaceSource,
   buildWorkspaceSourceSelection,
   shouldApplyWorkspaceSourceAutoName
 } from '../../../../shared/new-workspace/workspace-source'
@@ -161,10 +163,9 @@ export function useIssueSourceActions(input: IssueSourceActionsInput) {
     ]
   )
 
-  const handleSmartJiraIssueSelect = useCallback(
-    (issue: JiraIssue, sourceContext: TaskSourceContext): void => {
+  const handleSmartKeyedIssueSelect = useCallback(
+    (linkedItem: LinkedWorkItemSummary, sourceContext: TaskSourceContext): void => {
       smartSourceSelectionRef.current = null
-      const linkedItem: LinkedWorkItemSummary = buildJiraWorkspaceSource(issue)
       setLinkedIssue('')
       setLinkedPR(null)
       setLinkedGitLabIssue(null)
@@ -183,14 +184,16 @@ export function useIssueSourceActions(input: IssueSourceActionsInput) {
       const suggestedName =
         getLinkedWorkItemWorkspaceName(linkedItem)?.seedName ??
         getLinkedWorkItemSuggestedName(linkedItem)
-      // Why: the Jira lookup is async, so a name the user typed while it resolved must survive.
+      // Why: the task lookup is async, so a name the user typed while it resolved must survive.
       if (
         suggestedName &&
-        shouldApplyWorkspaceSourceAutoName({
+        (shouldApplyWorkspaceSourceAutoName({
           currentName: name,
           lastAutoName: lastAutoNameRef.current,
           lookupTextIsQuery: !linkedWorkItem
-        })
+        }) ||
+          (!linkedWorkItem &&
+            linkedItem.planeIdentifier?.toLowerCase() === name.trim().toLowerCase()))
       ) {
         setName(suggestedName)
         lastAutoNameRef.current = suggestedName
@@ -217,6 +220,17 @@ export function useIssueSourceActions(input: IssueSourceActionsInput) {
       setPushTarget,
       smartSourceSelectionRef
     ]
+  )
+
+  const handleSmartJiraIssueSelect = useCallback(
+    (issue: JiraIssue, sourceContext: TaskSourceContext): void =>
+      handleSmartKeyedIssueSelect(buildJiraWorkspaceSource(issue), sourceContext),
+    [handleSmartKeyedIssueSelect]
+  )
+  const handleSmartPlaneIssueSelect = useCallback(
+    (issue: Pick<PlaneWorkItem, 'key' | 'title' | 'url'>, sourceContext: TaskSourceContext): void =>
+      handleSmartKeyedIssueSelect(buildPlaneWorkspaceSource(issue), sourceContext),
+    [handleSmartKeyedIssueSelect]
   )
 
   const handleClearSmartNameSelection = useCallback((): void => {
@@ -289,6 +303,7 @@ export function useIssueSourceActions(input: IssueSourceActionsInput) {
   return {
     handleSmartLinearIssueSelect,
     handleSmartJiraIssueSelect,
+    handleSmartPlaneIssueSelect,
     handleClearSmartNameSelection,
     smartNameSelection
   }

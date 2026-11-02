@@ -50,6 +50,7 @@ export function useSmartWorkspaceNameFieldActions(
     onBranchSelect,
     onGitHubItemSelect,
     onGitLabItemSelect,
+    onPlaneIssueSelect,
     onJiraIssueSelect,
     onLinearIssueSelect,
     onValueChange,
@@ -88,6 +89,8 @@ export function useSmartWorkspaceNameFieldActions(
         onGitLabItemSelect?.(row.item)
       } else if (row.kind === 'branch') {
         onBranchSelect(row.refName, row.localBranchName)
+      } else if (row.kind === 'plane') {
+        onPlaneIssueSelect?.(row.issue, row.sourceContext)
       } else if (row.kind === 'jira') {
         const sourceContext = resolveRow(row)?.taskSourceContext
         if (!sourceContext) {
@@ -110,6 +113,7 @@ export function useSmartWorkspaceNameFieldActions(
       onBranchSelect,
       onGitHubItemSelect,
       onGitLabItemSelect,
+      onPlaneIssueSelect,
       onJiraIssueSelect,
       onLinearIssueSelect,
       onValueChange,

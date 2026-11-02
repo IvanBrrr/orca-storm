@@ -53,6 +53,9 @@ export function RowIcon({ row }: { row: RowEntry }): React.JSX.Element {
   if (row.kind === 'branch') {
     return <GitBranch className="size-3.5 shrink-0 text-muted-foreground" />
   }
+  if (row.kind === 'plane') {
+    return <SquareKanban className="size-3.5 shrink-0 text-muted-foreground" />
+  }
   if (row.kind === 'jira' || row.kind === 'jira-account') {
     return <JiraIcon className="size-3.5 shrink-0 text-muted-foreground" />
   }
@@ -142,6 +145,13 @@ export function RowLabel({
   }
   if (row.kind === 'branch') {
     return <span className="min-w-0 truncate font-mono text-[11px]">{row.refName}</span>
+  }
+  if (row.kind === 'plane') {
+    return (
+      <span className="min-w-0 truncate">
+        <span className="font-medium text-foreground">{row.issue.key}</span> {row.issue.title}
+      </span>
+    )
   }
   if (row.kind === 'jira') {
     const siteLabel = jiraSite

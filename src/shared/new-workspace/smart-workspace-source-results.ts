@@ -1,5 +1,7 @@
 import type { GitHubWorkItem } from '../github/work-item-types'
 import type { GitLabWorkItem } from '../gitlab-types'
+import type { PlaneWorkItem } from '../plane-types'
+import type { TaskSourceContext } from '../task-source-context'
 import type { JiraIssue } from '../jira-types'
 import type { LinearIssue } from '../linear/issue-types'
 import type { LinearCollectionResult } from '../linear/workspace-types'
@@ -28,6 +30,12 @@ export type SmartWorkspaceSourceRow =
   | { kind: 'branch'; value: string; refName: string; localBranchName: string }
   | { kind: 'linear'; value: string; issue: LinearIssue }
   | { kind: 'jira'; value: string; issue: JiraIssue }
+  | {
+      kind: 'plane'
+      value: string
+      issue: Pick<PlaneWorkItem, 'key' | 'title' | 'url'>
+      sourceContext: TaskSourceContext
+    }
 
 type LinearIssueSourceInput = LinearIssue[] | LinearCollectionResult<LinearIssue> | null | undefined
 
@@ -212,6 +220,7 @@ export function buildSmartWorkspaceSourceRows({
   jiraIntent = false,
   jiraIssue,
   jiraIssues = [],
+  planeRows = [],
   linearAvailable,
   linearIssues,
   linearUrlIntentOwnsResults = false,
@@ -228,6 +237,7 @@ export function buildSmartWorkspaceSourceRows({
   jiraIntent?: boolean
   jiraIssue?: JiraIssue | null
   jiraIssues?: JiraIssue[]
+  planeRows?: Extract<SmartWorkspaceSourceRow, { kind: 'plane' }>[]
   linearAvailable: boolean
   linearIssues: LinearIssueSourceInput
   linearUrlIntentOwnsResults?: boolean
@@ -269,6 +279,9 @@ export function buildSmartWorkspaceSourceRows({
   if (trimmed && mode === 'smart') {
     // Why: stable cmdk value — embedding the query remounted the row every keystroke.
     nextRows.push({ kind: 'use-name', value: 'use-name', name: trimmed })
+  }
+  if (mode === 'smart') {
+    nextRows.push(...planeRows)
   }
   if (mode === 'text') {
     return nextRows

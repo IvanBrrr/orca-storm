@@ -242,3 +242,57 @@ describe('base ref intent across a draft round trip', () => {
     )
   })
 })
+
+describe('Plane source selection', () => {
+  it.each([false, true])(
+    'links the Plane key and host and names the workspace (folder %s)',
+    (isProjectGroupTarget) => {
+      const input = createInput({ isProjectGroupTarget, name: 'DEV-2087' })
+      const { result } = renderHook(() => useIssueSourceActions(input))
+      const context = {
+        kind: 'task-source' as const,
+        provider: 'plane' as const,
+        projectId: 'repo',
+        hostId: 'ssh:box' as const,
+        providerIdentity: { provider: 'plane' as const, workspaceId: 'ws', projectId: 'dev' }
+      }
+      act(() =>
+        result.current.handleSmartPlaneIssueSelect(
+          { key: 'DEV-2087', title: 'Fix export', url: 'https://plane.example/task' },
+          context
+        )
+      )
+      expect(input.setLinkedWorkItem).toHaveBeenCalledWith(
+        expect.objectContaining({
+          provider: 'plane',
+          planeIdentifier: 'DEV-2087',
+          title: 'Fix export'
+        })
+      )
+      expect(input.setLinkedTaskSourceContext).toHaveBeenCalledWith(context)
+      expect(input.setName).toHaveBeenCalledWith(expect.stringMatching(/2087/))
+      expect(input.setNote).not.toHaveBeenCalled()
+    }
+  )
+  it('preserves a manually edited workspace name', () => {
+    const input = createInput({
+      name: 'my-custom-name',
+      linkedWorkItem: {
+        provider: 'plane',
+        type: 'issue',
+        number: 0,
+        title: 'Old title',
+        url: 'https://plane.example/task',
+        planeIdentifier: 'DEV-2087'
+      }
+    })
+    const { result } = renderHook(() => useIssueSourceActions(input))
+    act(() =>
+      result.current.handleSmartPlaneIssueSelect(
+        { key: 'DEV-2087', title: 'New title', url: 'https://plane.example/task' },
+        { kind: 'task-source', provider: 'plane', projectId: 'repo', hostId: 'local' }
+      )
+    )
+    expect(input.setName).not.toHaveBeenCalled()
+  })
+})

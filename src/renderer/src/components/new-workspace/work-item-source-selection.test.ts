@@ -67,3 +67,29 @@ describe('shared work-item source resolution', () => {
     ).toEqual(bound)
   })
 })
+
+it('preserves the Plane key and the source host when linking a search result', () => {
+  const context: TaskSourceContext = {
+    kind: 'task-source',
+    provider: 'plane',
+    projectId: 'repo',
+    hostId: 'ssh:box',
+    providerIdentity: { provider: 'plane', workspaceId: 'ws', projectId: 'dev' }
+  }
+  expect(
+    resolveWorkItemSourceRow(
+      {
+        kind: 'plane',
+        value: 'plane-ws-item',
+        issue: { key: 'DEV-2087', title: 'Task', url: 'https://plane.example/task' },
+        sourceContext: context
+      },
+      contexts
+    )
+  ).toMatchObject({
+    provider: 'plane',
+    planeIdentifier: 'DEV-2087',
+    identifier: 'DEV-2087',
+    taskSourceContext: context
+  })
+})

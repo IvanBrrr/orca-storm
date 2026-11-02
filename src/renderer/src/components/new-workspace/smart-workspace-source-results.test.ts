@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { parseGitHubIssueOrPRLink } from '../../../../shared/github/links'
 import {
   getJiraIssueSearchQuery,
   buildSmartWorkspaceSourceRows,
@@ -759,5 +760,46 @@ describe('Jira issue search', () => {
     })
 
     expect(rows).toEqual([{ kind: 'jira', value: 'jira-site-1-ORCA-123', issue: jiraIssue }])
+  })
+})
+
+describe('Plane Smart source rows', () => {
+  const planeRow = {
+    kind: 'plane' as const,
+    value: 'plane-ws-item',
+    issue: { key: 'DEV-2087', title: 'Fix export', url: 'https://plane.example/task' },
+    sourceContext: {
+      kind: 'task-source' as const,
+      provider: 'plane' as const,
+      projectId: 'repo',
+      hostId: 'local' as const
+    }
+  }
+  const input = {
+    branches: [],
+    githubItems: [],
+    gitlabAvailable: false,
+    gitlabItems: [],
+    linearAvailable: false,
+    linearIssues: [],
+    planeRows: [planeRow],
+    mode: 'smart' as const,
+    resultLimit: 12,
+    value: 'DEV-2087'
+  }
+  it('places Plane tasks before repository results without losing the name action', () => {
+    const rows = buildSmartWorkspaceSourceRows(input)
+    expect(rows.map((row) => row.kind)).toEqual(['use-name', 'plane'])
+    expect(rows[1]).toEqual(planeRow)
+  })
+  it('does not show Plane tasks in another provider tab or for a pasted GitHub URL', () => {
+    expect(buildSmartWorkspaceSourceRows({ ...input, mode: 'github' })).toEqual([])
+    expect(
+      buildSmartWorkspaceSourceRows({
+        ...input,
+        value: 'https://github.com/acme/repo/pull/42',
+        githubUrlIntent: parseGitHubIssueOrPRLink('https://github.com/acme/repo/pull/42')
+      })
+    ).not.toContainEqual(planeRow)
   })
 })
