@@ -46,6 +46,7 @@ import {
   connectDesktopConnectorCloud,
   installDesktopConnectorCloud
 } from './main-process-connector-startup'
+import { startTelegramIntegration } from './telegram-startup'
 import { mainProcessState as state } from './main-process-state'
 import { logStartupMilestone } from './startup-diagnostics'
 import { setupHeadlessServeAutoUpdater } from '../window/main-window-updater'
@@ -250,7 +251,10 @@ async function launchDesktopMode(
   await state.initialProxyApplicationReady
   // Apply persisted proxy before the push gateway's first request.
   startDesktopPushService(runtimeRpc)
-  // Request macOS notification permission after reveal or the maximized window can hide it.
+  if (state.runtime) {
+    startTelegramIntegration(state.runtime)
+  }
+  // Why: macOS notification permission dialog must fire after the window is shown, else it's hidden behind the maximized window.
   win.once('show', () => {
     // Await i18n so the one-time prompt is not stuck in the English fallback.
     void state.mainProcessI18nReady.then(() => {

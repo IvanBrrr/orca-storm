@@ -232,12 +232,13 @@ export class RuntimeOrchestrationSenderNames {
     }
     const pty = record.ptyId ? this.deps.getPtyAgents(record.ptyId) : undefined
     const session = readSession(record.worktreeId)
-    const tab = readTab
-      ? readTab(record.worktreeId, record.tabId)
-      : session?.tabsByWorktree?.[record.worktreeId]?.find(
-          (candidate) => candidate.id === record.tabId
-        )
     const paneKey = readPane(handle)
+    const tabId = record.tabId.startsWith('pty:')
+      ? (parsePaneKey(paneKey ?? '')?.tabId ?? record.tabId)
+      : record.tabId
+    const tab = readTab
+      ? readTab(record.worktreeId, tabId)
+      : session?.tabsByWorktree?.[record.worktreeId]?.find((candidate) => candidate.id === tabId)
     const status = paneKey
       ? readStatuses(paneKey)
           .filter(
@@ -251,7 +252,7 @@ export class RuntimeOrchestrationSenderNames {
       : undefined
     return {
       ...this.paneNaming(
-        record,
+        { ...record, tabId },
         paneKey,
         () => session,
         () => tab

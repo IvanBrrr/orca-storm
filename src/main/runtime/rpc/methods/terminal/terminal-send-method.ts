@@ -3,10 +3,9 @@ import { assertLegacyAiVaultResumeCommandAllowed } from '../../../../ai-vault/st
 import { InvalidArgumentError, defineMethod } from '../../core'
 import { isTerminalQueryReply } from '../../../../../shared/terminal-query-reply'
 import { isUntypedTerminalInput } from '../../../../../shared/terminal-untyped-input'
-import { assertTerminalAgentSendable } from '../../terminal-agent-send-guard'
 import { TerminalSend } from '../../../../../shared/rpc-contract/terminal-unary-params'
 import {
-  assertTerminalSendExactPtyBinding,
+  assertTerminalSendAgentPreconditions,
   assertTerminalSendTextWithinLimit,
   commitMobileInputFloorClaim,
   getTerminalSendGuardRefusedReason,
@@ -43,6 +42,7 @@ export const TERMINAL_SEND_METHODS = [
         runtime,
         caller,
         clientId,
+        terminalInputOrigin: inputOrigin,
         signal,
         orchestrationMutation,
         recordMutationReceipt,
@@ -50,7 +50,10 @@ export const TERMINAL_SEND_METHODS = [
         replayedMutationReceipt
       }
     ) => {
-      const inputSource = terminalInputSourceForClient(params.client, caller)
+      const inputSource =
+        inputOrigin === 'owner-automation'
+          ? 'programmatic'
+          : terminalInputSourceForClient(params.client, caller)
       await assertTerminalSendTextWithinLimit(params.text)
       await assertTerminalSendTextWithinLimit(params.resolvedLaunchDraft?.text)
       if (params.text) {
@@ -137,20 +140,21 @@ export const TERMINAL_SEND_METHODS = [
         // Guarded sends are two-phase; combined payload/submit could partially deliver across a guard flip.
         return refusedSend(params.terminal)
       }
-      // Recheck permission and agent presence immediately before PTY acceptance.
-      const assertSendPreconditions =
-        params.requireAgentStatus === 'sendable'
-          ? async (ptyId?: string): Promise<void> => {
-              await assertTerminalAgentSendable({
-                runtime,
-                handle: params.terminal,
-                assertWritable: () => {
-                  assertTerminalSendExactPtyBinding(runtime, params.terminal, ptyId)
-                }
-              })
-            }
-          : undefined
-      if (params.requireAgentStatus === 'sendable') {
+      // Why: recheck permission/no-agent state immediately before accepting the PTY write.
+      const guardAgentStatus =
+        params.requireAgentStatus === 'sendable' ||
+        (inputOrigin === 'owner-automation' && params.agentPrompt === true)
+      const assertSendPreconditions = guardAgentStatus
+        ? (ptyId?: string): Promise<void> =>
+            assertTerminalSendAgentPreconditions(
+              runtime,
+              params.terminal,
+              ptyId,
+              params.client,
+              inputOrigin
+            )
+        : undefined
+      if (guardAgentStatus) {
         try {
           await assertSendPreconditions?.(leaf?.ptyId ?? undefined)
         } catch (error) {

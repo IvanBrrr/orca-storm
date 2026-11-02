@@ -4,7 +4,7 @@ import {
   type TerminalInputSource
 } from '../../../terminal-input-admission'
 import type { RpcCallerIdentity } from '../../rpc-caller-identity'
-import { InvalidArgumentError } from '../../core'
+import { InvalidArgumentError, type RpcContext } from '../../core'
 import type { RuntimeTerminalSend } from '../../../../../shared/runtime-terminal-send-contract'
 import type { DriverState, OrcaRuntimeService } from '../../../orca-runtime'
 import {
@@ -13,6 +13,7 @@ import {
   isTerminalInputTooLargeWithYield
 } from '../../../../../shared/terminal-input'
 import type { TerminalViewportClient } from './terminal-stream-types'
+import { assertTerminalAgentSendable } from '../../terminal-agent-send-guard'
 
 export function terminalInputSourceForClient(
   client: TerminalViewportClient | undefined,
@@ -37,9 +38,32 @@ export function terminalInputSourceForClient(
 export function isTerminalInputLockedForClient(
   runtime: OrcaRuntimeService,
   ptyId: string,
-  client: TerminalViewportClient | undefined
+  client: TerminalViewportClient | undefined,
+  origin?: RpcContext['terminalInputOrigin']
 ): boolean {
+  if (origin === 'owner-automation') {
+    return false
+  }
   return isTerminalInputPaused(runtime, ptyId, terminalInputSourceForClient(client))
+}
+
+export async function assertTerminalSendAgentPreconditions(
+  runtime: OrcaRuntimeService,
+  handle: string,
+  ptyId: string | undefined,
+  client: TerminalViewportClient | undefined,
+  origin?: RpcContext['terminalInputOrigin']
+): Promise<void> {
+  await assertTerminalAgentSendable({
+    runtime,
+    handle,
+    assertWritable: () => {
+      assertTerminalSendExactPtyBinding(runtime, handle, ptyId)
+      if (ptyId && isTerminalInputLockedForClient(runtime, ptyId, client, origin)) {
+        throw new Error('terminal_guard_not_writable')
+      }
+    }
+  })
 }
 
 export async function assertTerminalSendTextWithinLimit(text: string | undefined): Promise<void> {

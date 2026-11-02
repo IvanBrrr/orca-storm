@@ -90,7 +90,9 @@ export type LegacyCoordinatorAuthorityProof = Readonly<{
 
 export type RpcContext = {
   runtime: OrcaRuntimeService
-  // Release long-poll handlers immediately when the client disconnects.
+  /** Host-attested owner automation; never read from request params or used to claim a UI viewport. */
+  terminalInputOrigin?: 'owner-automation'
+  // Why: lets long-poll handlers release immediately on client disconnect instead of running down timeoutMs. See design doc §3.1.
   signal?: AbortSignal
   // Cleanup is socket-scoped so sibling sockets sharing a device token survive.
   connectionId?: string

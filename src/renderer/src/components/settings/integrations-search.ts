@@ -4,6 +4,20 @@ import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 
 export const getIntegrationsPaneSearchEntries = createLocalizedCatalog(() => [
   {
+    title: translate('telegram.title', 'Telegram'),
+    description: translate(
+      'telegram.description',
+      'Continue Storca sessions from your personal bot. Each session has its own topic.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('telegram.search.telegram', 'telegram', { aliases: ['телеграм'] }),
+      ...translateSearchKeyword('telegram.search.bot', 'bot', { aliases: ['бот'] }),
+      ...translateSearchKeyword('telegram.search.topics', 'topics'),
+      ...translateSearchKeyword('telegram.search.notifications', 'notifications'),
+      ...translateSearchKeyword('telegram.search.voice', 'voice')
+    ]
+  },
+  {
     title: translate(
       'auto.components.settings.integrations.search.f16e41cc72',
       'GitHub Integration'

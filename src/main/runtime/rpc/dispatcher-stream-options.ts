@@ -8,6 +8,7 @@ import type { RpcCallerScope } from './rpc-caller-scope'
 export type RpcDispatchStreamingOptions = Pick<
   RpcContext,
   | 'authenticatedCallerFingerprint'
+  | 'terminalInputOrigin'
   | 'connectionId'
   | 'signal'
   | 'clientId'
@@ -70,6 +71,7 @@ export function rpcContextFromTransport(
     capabilitySource: options?.capabilitySource,
     updateClientCapabilities: options?.updateClientCapabilities,
     authenticatedCallerFingerprint: options?.authenticatedCallerFingerprint,
+    terminalInputOrigin: options?.terminalInputOrigin,
     pairing: options?.pairing,
     deviceSelf: options?.deviceSelf,
     mobileRelayHosts: options?.mobileRelayHosts,

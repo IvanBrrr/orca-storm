@@ -140,8 +140,7 @@
         "clearCompleted": {
           "cleared_one": "Cleared {{count}} completed agent",
           "cleared_other": "Cleared {{count}} completed agents"
-        },
-        "ActivityScopeFilterControls": {}
+        }
       },
       "automations": {
         "AutomationDetail": {
@@ -203,13 +202,7 @@
         "usage": {
           "tokensAndCost_one": "{{tokens}} token · {{cost}}",
           "tokensAndCost_other": "{{tokens}} tokens · {{cost}}"
-        },
-        "AutomationCustomCronPanel": {},
-        "AutomationEditorDialog": {},
-        "AutomationEditorDialogHeader": {},
-        "AutomationRunHistory": {},
-        "HermesCronOutputView": {},
-        "createDestination": {}
+        }
       },
       "browser-pane": {
         "markup": {
@@ -317,13 +310,7 @@
               "eda2cea3ad": "Failed to export PDF"
             }
           }
-        },
-        "CombinedDiffFileTree": {},
-        "DiffSectionBody": {},
-        "EditorContent": {},
-        "ReviewNotesSendMenuContent": {},
-        "RichMarkdownDocLinkMenu": {},
-        "RichMarkdownSlashMenu": {}
+        }
       },
       "github": {
         "PRFilterSections": {
@@ -334,22 +321,7 @@
           "ProjectPicker": {
             "b787682111": "Browse all",
             "ba0ab9a117": "Browse all (loading…)"
-          },
-          "ProjectCell": {},
-          "ProjectRow": {},
-          "ProjectViewStates": {},
-          "ProjectViewWrapper": {}
-        },
-        "CloseReasonDropdown": {},
-        "GitHubIssueCommentComposer": {},
-        "GitHubWorkItemAssigneePopoverContent": {},
-        "GitHubWorkItemLabelPopoverContent": {},
-        "IssueSourceSelector": {},
-        "PRFilterDropdowns": {},
-        "githubIssueCloseReasons": {
-          "completed": {},
-          "duplicate": {},
-          "notPlanned": {}
+          }
         }
       },
       "hostPicker": {
@@ -370,28 +342,12 @@
             "teamCount_one": "{{count}} team",
             "teamCount_other": "{{count}} teams"
           }
-        },
-        "api": {
-          "key": {
-            "dialog": {}
-          }
         }
       },
       "onboarding": {
         "AgentStep": {
           "showMoreAgents_one": "Show {{count}} more agent →",
           "showMoreAgents_other": "Show {{count}} more agents →"
-        },
-        "IntegrationsStep": {},
-        "NotificationStep": {},
-        "OnboardingFlow": {},
-        "ThemeStep": {},
-        "mac": {
-          "notification": {
-            "permission": {
-              "card": {}
-            }
-          }
         }
       },
       "prCheckCounts": {
@@ -568,9 +524,6 @@
                   "body": "This repository provider does not support creating a {{reviewLabel}} from Orca.",
                   "title": "{{reviewLabelCap}} not supported here"
                 }
-              },
-              "empty": {
-                "state": {}
               }
             }
           },
@@ -622,8 +575,7 @@
                 "dialog": {
                   "fileCount_one": "{{count}} file",
                   "fileCount_other": "{{count}} files"
-                },
-                "confirmation": {}
+                }
               },
               "dropdown": {
                 "items": {
@@ -642,21 +594,6 @@
                   "titleUnpublishedForcePushCount_one": "Force push {{count}} branch commit with lease and set an upstream if needed.",
                   "titleUnpublishedForcePushCount_other": "Force push {{count}} branch commits with lease and set an upstream if needed."
                 }
-              },
-              "ai": {
-                "commit": {
-                  "failure": {
-                    "launch": {}
-                  }
-                },
-                "push": {
-                  "failure": {
-                    "launch": {}
-                  }
-                }
-              },
-              "primary": {
-                "action": {}
               }
             }
           },
@@ -671,26 +608,7 @@
             "importFailedCount_other": "Failed to import {{count}} files.",
             "importSkippedCount_one": "Skipped {{count}} file.",
             "importSkippedCount_other": "Skipped {{count}} files."
-          },
-          "AiVaultPanelControls": {},
-          "AiVaultSessionRow": {},
-          "ChecksPanel": {},
-          "CreatePullRequestDialog": {},
-          "CreatePullRequestGenerateButton": {},
-          "FileExplorer": {},
-          "FileExplorerRow": {},
-          "FileExplorerToolbar": {},
-          "GitHistoryGraphSvg": {},
-          "GitHistoryPanel": {},
-          "HostedReviewActions": {},
-          "PortsPanel": {},
-          "SourceControlAgentActionDialogForm": {},
-          "activity": {
-            "bar": {
-              "buttons": {}
-            }
-          },
-          "index": {}
+          }
         }
       },
       "rightSidebar": {
@@ -903,116 +821,6 @@
           "imported_other": "Imported {{value0}} themes",
           "over_limit_one": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new theme and try again.",
           "over_limit_other": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new themes and try again."
-        },
-        "AccountsPane": {},
-        "AdvancedNetworkSettingsSection": {},
-        "AgentLocationSetting": {},
-        "AgentSkillSetupPanel": {},
-        "AgentsPane": {},
-        "AppearancePane": {},
-        "AutoRenameBranchFromWorkSetting": {},
-        "AutoRenameBranchPromptEditor": {},
-        "BrowserPane": {},
-        "BrowserProfileRow": {},
-        "BrowserUsePane": {},
-        "CliSection": {},
-        "CliSkillRuntimeSetup": {},
-        "CommitMessageAiPane": {},
-        "EphemeralVmRuntimesSection": {},
-        "ExperimentalPane": {
-          "newWorktreeCardStyle": {}
-        },
-        "GeneralRemoteServerUpdates": {},
-        "GeneralSupportSection": {},
-        "GeneralUpdateSettingsSection": {},
-        "GeneralWorkspaceSettingsSection": {},
-        "GitPane": {},
-        "GrokAccountsSection": {},
-        "IntegrationsPane": {},
-        "ManageSessionsSection": {},
-        "McpConfigFileRow": {},
-        "MobileEmulatorAgentControlRow": {},
-        "MobileEmulatorSdkStatus": {},
-        "MobileNetworkInterfaceSection": {},
-        "MobilePane": {},
-        "MobileRelayBetaAvailability": {},
-        "MobileRelayStatusSection": {},
-        "MobileSettingsPane": {},
-        "NotificationsPane": {},
-        "PrivacyPane": {},
-        "QuickCommandsPane": {},
-        "RemoteServerUpdateDialog": {},
-        "RepositoryGitHubAccountSection": {},
-        "RepositoryHooksSection": {},
-        "RepositoryIconPicker": {},
-        "RepositoryPane": {},
-        "RepositorySourceControlAiEnablement": {},
-        "RepositorySourceControlAiSection": {},
-        "RuntimeEnvironmentsPane": {},
-        "RuntimePairingUrlGenerator": {},
-        "SettingsFormControls": {},
-        "SourceControlAiActionRecipeDefaults": {},
-        "SparsePresetSettingsSection": {},
-        "SshTargetCard": {},
-        "SshTargetForm": {},
-        "TerminalAppearanceSection": {},
-        "TerminalPane": {},
-        "TerminalSettingsPreview": {},
-        "TerminalThemeSections": {},
-        "VoicePane": {},
-        "WslCliRegistration": {},
-        "ZcodePlanAccountsSection": {},
-        "accounts": {
-          "search": {}
-        },
-        "artifacts": {},
-        "auto": {
-          "rename": {
-            "branch": {
-              "search": {}
-            }
-          }
-        },
-        "bitbucket": {
-          "credentials": {
-            "dialog": {}
-          }
-        },
-        "computerUseSkillRuntime": {},
-        "experimental": {
-          "search": {
-            "nativeChat": {}
-          }
-        },
-        "general": {
-          "search": {}
-        },
-        "integrations": {
-          "search": {}
-        },
-        "jira": {
-          "integration": {
-            "card": {}
-          }
-        },
-        "mobile": {
-          "settings": {
-            "search": {}
-          }
-        },
-        "providerAccountScope": {},
-        "repository": {
-          "search": {}
-        },
-        "settingOwnership": {},
-        "shareSkills": {},
-        "ssh": {
-          "search": {}
-        },
-        "terminal": {
-          "windows": {
-            "search": {}
-          }
         }
       },
       "sidebar": {
@@ -1177,45 +985,7 @@
         "worktreeCardModel": {
           "sparsePreviewMore_one": "{{preview}}, +{{count}} more",
           "sparsePreviewMore_other": "{{preview}}, +{{count}} more"
-        },
-        "AddRepoHostSelector": {},
-        "AddRepoSteps": {},
-        "CacheTimer": {},
-        "FolderWorkspaceComposerDialog": {},
-        "HostSectionHeaderMenu": {},
-        "LinearAgentSkillSetupPrompt": {},
-        "ProjectOrderManualDefaultNotice": {},
-        "SidebarHeader": {},
-        "SidebarHostScopeStrip": {},
-        "SidebarNav": {},
-        "SidebarSettingsHelpMenu": {},
-        "SidebarToolbar": {},
-        "WorkspaceKanbanSettingsMenu": {},
-        "WorkspaceStatusAppearancePopover": {},
-        "WorktreeCard": {},
-        "WorktreeCardMeta": {},
-        "WorktreeCardMetadataStatusBadges": {},
-        "WorktreeIssueLinkField": {},
-        "WorktreeMetaDialog": {},
-        "WorktreeOpenInMenu": {},
-        "add": {
-          "repo": {
-            "local": {
-              "start": {
-                "actions": {}
-              }
-            }
-          }
-        },
-        "index": {},
-        "worktree": {
-          "card": {
-            "compact": {
-              "agents": {}
-            }
-          }
-        },
-        "worktreeIssueDisplacement": {}
+        }
       },
       "skills": {
         "SkillBundleInstallOutcome": {
@@ -1287,21 +1057,7 @@
           "executable_other": "{{count}} executables",
           "script_one": "{{count}} script",
           "script_other": "{{count}} scripts"
-        },
-        "SkillBundleInstallFlow": {},
-        "SkillBundleInstallReview": {},
-        "SkillCloudManagementActions": {},
-        "SkillInstallDialog": {},
-        "SkillInstallManagementDialog": {},
-        "SkillManagedInstallList": {},
-        "SkillRow": {},
-        "SkillSelectionBar": {},
-        "SkillShareDialog": {},
-        "SkillShareReviewContent": {},
-        "SkillShareSelectionControls": {},
-        "SkillsPage": {},
-        "SkillsSharedLinksHeader": {},
-        "managedInstall": {}
+        }
       },
       "stats": {
         "UsageOverviewPane": {
@@ -1319,12 +1075,7 @@
               "turnCount_other": "{{formatted}} turns"
             }
           }
-        },
-        "ClaudeUsagePane": {},
-        "CodexUsagePane": {},
-        "OpenCodeUsagePane": {},
-        "StatsPane": {},
-        "UsageSessionsTable": {}
+        }
       },
       "status": {
         "bar": {
@@ -1429,8 +1180,7 @@
           "workspaceSpaceFormat": {
             "scanningRepos_one": "Scanning {{scanned}} of {{count}} repo · {{current}}",
             "scanningRepos_other": "Scanning {{scanned}} of {{count}} repos · {{current}}"
-          },
-          "WorkspaceSpaceCompactPanel": {}
+          }
         }
       },
       "task": {
@@ -1439,78 +1189,6 @@
             "combobox": {
               "hostCount_one": "{{count}} host",
               "hostCount_other": "{{count}} hosts"
-            }
-          }
-        },
-        "page": {
-          "chrome": {
-            "task": {
-              "page": {
-                "gitlab": {
-                  "filters": {}
-                }
-              }
-            }
-          },
-          "dialogs": {
-            "new": {
-              "github": {
-                "issue": {
-                  "dialog": {}
-                }
-              },
-              "linear": {
-                "issue": {
-                  "dialog": {}
-                }
-              }
-            },
-            "task": {
-              "page": {
-                "connect": {
-                  "dialogs": {}
-                }
-              }
-            }
-          },
-          "github": {
-            "github": {
-              "detail": {
-                "host": {}
-              },
-              "issue": {
-                "label": {
-                  "selector": {}
-                }
-              },
-              "work": {
-                "item": {
-                  "row": {}
-                }
-              }
-            }
-          },
-          "hooks": {
-            "use": {
-              "task": {
-                "page": {
-                  "linear": {
-                    "active": {
-                      "collection": {}
-                    }
-                  },
-                  "session": {
-                    "resume": {}
-                  }
-                }
-              }
-            }
-          },
-          "linear": {
-            "linear": {
-              "connect": {
-                "empty": {}
-              }
             }
           }
         }
@@ -1547,163 +1225,7 @@
                 "uploadingFiles_other": "Uploading {{count}} files to runtime…"
               }
             }
-          },
-          "CloseTerminalDialog": {},
-          "MobileDriverOverlay": {},
-          "TerminalSessionStateSaveFailureDialog": {},
-          "TerminalSshReconnectOverlay": {}
-        },
-        "quick": {
-          "commands": {
-            "TerminalQuickCommandDialog": {},
-            "TerminalQuickCommandScopeField": {}
           }
-        }
-      },
-      "CodexRestartChip": {},
-      "JiraIssueWorkspace": {},
-      "Landing": {},
-      "LinearIssueTextEditor": {},
-      "LinearIssueWorkspace": {},
-      "NewWorkspaceComposerCard": {},
-      "StarNagCard": {},
-      "TaskPagePlaneControls": {},
-      "Terminal": {},
-      "UpdateCard": {},
-      "artifacts": {
-        "ArtifactsPage": {},
-        "artifact-publish-flow": {}
-      },
-      "browser": {
-        "pane": {
-          "BrowserPane": {},
-          "BrowserToolbarMenu": {}
-        },
-        "profile": {
-          "user": {
-            "agent": {
-              "option": {}
-            }
-          }
-        }
-      },
-      "contextual": {
-        "tours": {
-          "ContextualTourControl": {},
-          "ContextualTourOverlaySurface": {}
-        }
-      },
-      "crash": {
-        "report": {
-          "CrashReportDialog": {}
-        }
-      },
-      "emulator": {
-        "pane": {
-          "emulator": {
-            "device": {
-              "frame": {}
-            },
-            "unavailable": {
-              "pane": {}
-            }
-          }
-        }
-      },
-      "feature": {
-        "tips": {
-          "CmdJPaletteFeatureTipVisual": {}
-        },
-        "wall": {
-          "ComputerUseAnimatedVisual": {},
-          "FeatureWallSetupChecklist": {},
-          "ReviewAnimatedVisual": {},
-          "TasksAnimatedVisual": {},
-          "agents": {
-            "orchestration": {
-              "orchestration": {
-                "cards": {}
-              },
-              "steps": {},
-              "types": {}
-            }
-          },
-          "review": {
-            "animated": {
-              "visual": {
-                "ship": {
-                  "styles": {}
-                }
-              }
-            }
-          }
-        }
-      },
-      "floating": {
-        "terminal": {
-          "FloatingTerminalPanel": {},
-          "FloatingTerminalWindowControls": {}
-        }
-      },
-      "linear-issue-attribute-filter-dropdowns": {},
-      "mobile": {
-        "MobileHero": {},
-        "MobilePage": {},
-        "MobilePageToolbar": {},
-        "mobile": {
-          "platform": {
-            "copy": {}
-          }
-        },
-        "slides": {
-          "WorktreeListSlide": {}
-        }
-      },
-      "new": {
-        "workspace": {
-          "SmartWorkspaceNameField": {}
-        }
-      },
-      "shared": {
-        "useDaemonActions": {}
-      },
-      "sparse": {
-        "SparseCheckoutPresetSelect": {}
-      },
-      "tab": {
-        "bar": {
-          "BrowserTab": {},
-          "EditorFileTabContextMenu": {},
-          "SortableTabContextMenu": {},
-          "TabBarQuickCommandsButton": {},
-          "shell": {
-            "icons": {}
-          },
-          "tab": {
-            "create": {
-              "entry": {
-                "classifier": {}
-              }
-            }
-          }
-        },
-        "group": {
-          "AiVaultSessionDropLayer": {},
-          "TabGroupPanel": {}
-        }
-      },
-      "ui": {
-        "repo": {
-          "multi": {
-            "combobox": {}
-          }
-        }
-      },
-      "workspace": {
-        "cleanup": {
-          "WorkspaceCleanupDialog": {},
-          "backgroundRemoval": {},
-          "candidateRow": {}
         }
       }
     },
@@ -1715,22 +1237,7 @@
       "useGlobalFileDrop": {
         "nativeDropTempCopyFailed_one": "Orca couldn't copy {{count}} dropped file.",
         "nativeDropTempCopyFailed_other": "Orca couldn't copy {{count}} dropped files."
-      },
-      "ipc": {
-        "events": {
-          "os": {
-            "markdown": {
-              "file": {
-                "open": {
-                  "bridge": {}
-                }
-              }
-            }
-          }
-        }
-      },
-      "useIpcEvents": {},
-      "useSettingsNavigationMetadata": {}
+      }
     },
     "lib": {
       "dropFailureReason": {
@@ -1745,48 +1252,11 @@
         "permissionDenied": "Permission denied.",
         "symlink": "Symbolic links cannot be attached.",
         "unsupported": "Unsupported file type."
-      },
-      "activateAiVaultStructuredSession": {
-        "worktreeDeleted": "The worktree was deleted.",
-        "folderWorkspaceRemoved": "The folder workspace was removed."
-      },
-      "browser": {
-        "cookie": {
-          "import": {
-            "toast": {}
-          }
-        }
-      },
-      "terminal": {
-        "shortcut": {
-          "capture": {
-            "notification": {}
-          }
-        }
-      },
-      "worktree": {
-        "creation": {
-          "flow": {
-            "structured": {
-              "launch": {}
-            }
-          }
-        },
-        "palette": {
-          "search": {}
-        }
       }
     },
     "runtime": {
       "githubCheckDetailsTimeout": {
         "timedOut": "Timed out loading check details."
-      }
-    },
-    "App": {},
-    "store": {
-      "slices": {
-        "settings": {},
-        "worktrees": {}
       }
     }
   },
@@ -1889,10 +1359,7 @@
       "waitingForHost": "Reloads when the SSH host reconnects",
       "waitingForNetwork": "Reloads when you're back online",
       "waitingForServer": "Reloads when the server starts"
-    },
-    "clientHosted": {},
-    "sshEgress": {},
-    "sshRoute": {}
+    }
   },
   "browserExtensions": {
     "permission": {
@@ -2416,8 +1883,7 @@
         "waitForStart": "Wait for the agent to finish starting.",
         "waitForTurn": "Wait for the agent to finish responding, or stop it.",
         "waitMoment": "Wait a moment."
-      },
-      "question": {}
+      }
     },
     "onboarding": {
       "integrations": {
@@ -2451,12 +1917,7 @@
           "selectionVanishedCount_one": "{{count}} selected workspace no longer exists.",
           "selectionVanishedCount_other": "{{count}} selected workspaces no longer exist.",
           "selectionWithheldCount_one": "{{count}} selected workspace is hidden by the current filters and was deselected.",
-          "selectionWithheldCount_other": "{{count}} selected workspaces are hidden by the current filters and were deselected.",
-          "chip": {
-            "kind": {}
-          },
-          "sort": {},
-          "tier": {}
+          "selectionWithheldCount_other": "{{count}} selected workspaces are hidden by the current filters and were deselected."
         },
         "scan": {
           "multipleErrorsCount_one": "Could not check {{count}} repository ({{names}}). Some workspaces may be missing. Refresh to try again.",
@@ -2489,8 +1950,7 @@
     "card": {
       "subagents_one": "{{count}} subagent",
       "subagents_other": "{{count}} subagents"
-    },
-    "placeholder": {}
+    }
   },
   "editor": {
     "pdfExport": {
@@ -2719,10 +2179,6 @@
         "modifierRequired": "Include at least one modifier key.",
         "stringArrayRequired": "Use a string array."
       }
-    },
-    "browser": {
-      "clientHostedRemote": {},
-      "sshWorkspaceRouting": {}
     }
   },
   "sidebar": {
@@ -3029,15 +2485,6 @@
     "filter": {
       "ariaActiveCount_one": "Filter: {{count}} active.",
       "ariaActiveCount_other": "Filter: {{count}} active."
-    },
-    "matchLabel": {}
-  },
-  "agentsSidebarIntro": {
-    "migrated": {},
-    "new": {}
-  },
-  "fileExplorer": {
-    "root": {}
-  },
-  "sparsePreset": {}
+    }
+  }
 }
