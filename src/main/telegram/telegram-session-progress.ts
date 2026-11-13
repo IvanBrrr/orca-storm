@@ -1,7 +1,7 @@
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { isRootAgentJournalItem } from '../../shared/agent-session/journal/agent-session-journal-producer'
 import { formatWorkerTranscriptMessage } from '../../shared/worker-transcript-text'
-import { boundStructuredJournalTail } from '../runtime/orchestration/structured-worker-journal-archive'
+import { boundStructuredJournalTail } from '../runtime/orchestration/workers/archives/structured-worker-journal-archive'
 import { TelegramApiError } from './telegram-bot-client'
 import type { TelegramSessionContext } from './telegram-session-context'
 import type { TelegramSession } from './telegram-session-port'

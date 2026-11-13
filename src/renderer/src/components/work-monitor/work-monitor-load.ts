@@ -1,5 +1,5 @@
 import type { Repo } from '../../../../shared/repo-types'
-import type { GitHubWorkItem } from '../../../../shared/github/work-item-types'
+import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type {
   PlaneConnectionStatus,
   PlaneProject,
@@ -16,7 +16,7 @@ import {
 import { useAppStore } from '@/store'
 import { loadMonitorReviewState } from './work-monitor-review-state'
 import { translate } from '@/i18n/i18n'
-import { compactIpcErrorMessage } from '@/lib/ipc-error'
+import { compactIpcErrorMessage } from '@/runtime/errors/ipc-error'
 
 export type MonitorSnapshot = {
   github: GitHubWorkItem[]
@@ -74,6 +74,9 @@ export async function loadMonitorSnapshot(
           requireComplete: true,
           allowStaleFallback: false
         })
+      if (!result) {
+        throw new Error('GitHub sources are unavailable')
+      }
       snapshot.github.push(...result.items)
       publish()
       if (result.failedCount || result.requestFailureCount) {

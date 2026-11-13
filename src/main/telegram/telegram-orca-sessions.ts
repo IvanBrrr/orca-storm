@@ -1,16 +1,16 @@
 import { createHash } from 'node:crypto'
-import { deriveGeneratedTabTitle } from '../../shared/agent-tab-title'
-import { formatAgentTypeLabel } from '../../shared/agent-type-label'
+import { deriveGeneratedTabTitle } from '../../shared/agent-status/presentation/agent-tab-title'
+import { formatAgentTypeLabel } from '../../shared/agent-status/presentation/agent-type-label'
 import { computeAgentSessionPayloadFingerprint } from '../../shared/agent-session/lifecycle/agent-session-mutation-envelope'
 import type {
   AgentSessionMutationEnvelope,
   AgentSessionMutationResult
 } from '../../shared/agent-session/agent-session-wire'
-import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/structured-agent-session-registry'
+import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   prepareStructuredAgentSessionCreateForWorktree,
   commitStructuredAgentSessionCreate
-} from '../runtime/rpc/methods/structured-agent-session-create'
+} from '../runtime/rpc/methods/structured-sessions/creation/structured-agent-session-create'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { getAgentSessionAttachmentStore } from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host'

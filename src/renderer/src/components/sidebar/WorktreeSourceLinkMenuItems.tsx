@@ -2,22 +2,22 @@ import { normalizePlaneWorkItemAppUrl } from '../../../../shared/plane-work-item
 import { GitMerge, GitPullRequest, SquareKanban } from 'lucide-react'
 import { toast } from 'sonner'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
-import { openAppHttpLink } from '@/lib/app-http-link-open'
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { translate } from '@/i18n/i18n'
 import type { Repo } from '../../../../shared/repo-types'
 import type { Worktree, WorkspaceAttachment } from '../../../../shared/worktree/types'
-import { getWorkspaceLinkedItemRows } from './workspace-hover-attachments'
+import { getWorkspaceLinkedItemRows } from './workspace-card/review/workspace-hover-attachments'
 import {
   workspaceAttachmentLabel,
   workspaceAttachmentProviderLabel
-} from './worktree-attachment-editing'
+} from './workspace-card/metadata/worktree-attachment-editing'
 import {
   getWorkspaceReferenceRequest,
   matchWorkspaceReferenceReview,
   type WorkspaceReferenceDetailsMap
-} from './workspace-reference-details'
-import { readWorkspaceReferenceDetails } from './workspace-reference-detail-read'
-import type { WorktreeCardPrDisplay } from './worktree-card-pr-display'
+} from './workspace-card/review/workspace-reference-details'
+import { readWorkspaceReferenceDetails } from './workspace-card/review/workspace-reference-detail-read'
+import type { WorktreeCardPrDisplay } from './workspace-card/review/worktree-card-pr-display'
 
 export function WorktreeSourceLinkMenuItems({
   worktree,

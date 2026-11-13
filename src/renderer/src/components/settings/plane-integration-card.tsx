@@ -7,8 +7,11 @@ import { usePlaneConnection } from '@/hooks/usePlaneConnection'
 import { translate } from '@/i18n/i18n'
 import { planeDisconnect, planeTestConnection } from '@/runtime/runtime-plane-client'
 import { useAppStore } from '@/store'
-import { IntegrationCardDetails, IntegrationCardShell } from './integration-card-shell'
-import { PLANE_INTEGRATION_SECTION_ID } from './task-provider-integration-section-ids'
+import {
+  IntegrationCardDetails,
+  IntegrationCardShell
+} from '../integrations/presentation/integration-card-shell'
+import { PLANE_INTEGRATION_SECTION_ID } from '../integrations/task-trackers/task-provider-integration-section-ids'
 
 export function PlaneIntegrationCard(): React.JSX.Element {
   const settings = useAppStore((state) => state.settings)

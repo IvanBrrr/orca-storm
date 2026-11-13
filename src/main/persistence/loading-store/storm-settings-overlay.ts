@@ -1,12 +1,14 @@
+import { homedir } from 'node:os'
+import { getDefaultPersistedState } from '../../../shared/constants'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import { normalizeVisibleTaskProviders } from '../../../shared/task-providers'
+import { normalizeVisibleTaskProviders } from '../../../shared/work-items/task-providers'
 import {
   durableWriteTempPath,
   writeFileDurableIfCurrent,
   writeFileDurableSync
-} from '../../durable-file-write'
+} from '../../filesystem/durable-file-write'
 
 export function stormSettingsPath(dataFile: string): string {
   return join(dirname(dataFile), 'orca-storm-settings.json')
@@ -81,4 +83,31 @@ export function loadStormSettingsOverlay(
     settings: defaultStormTaskProviders(canonicalSettings, saved),
     needsSave: saved?.visibleTaskProvidersDefaultedForPlane !== true
   }
+}
+
+export function applyStormSettingsOverlay<T extends Record<string, unknown>>(
+  runtime: {
+    stormSettingsOverlay?: boolean
+    canonicalSettingsRaw?: T | null
+    dataFile: string
+    loadNeedsSave: boolean
+  },
+  settings: T,
+  fresh = false
+): T {
+  if (!runtime.stormSettingsOverlay) {
+    return settings
+  }
+  runtime.canonicalSettingsRaw = structuredClone(settings)
+  const overlay = fresh
+    ? { settings: defaultStormTaskProviders(settings, null), needsSave: true }
+    : loadStormSettingsOverlay(runtime.dataFile, settings)
+  runtime.loadNeedsSave ||= overlay.needsSave
+  return Object.assign({}, settings, overlay.settings)
+}
+
+export function getDefaultEditionState(runtime: Parameters<typeof applyStormSettingsOverlay>[0]) {
+  const state = getDefaultPersistedState(homedir())
+  state.settings = applyStormSettingsOverlay(runtime, state.settings, true)
+  return state
 }

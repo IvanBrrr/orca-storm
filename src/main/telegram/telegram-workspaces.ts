@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { RpcDispatcher } from '../runtime/rpc/dispatcher'
-import { WORKTREE_METHODS } from '../runtime/rpc/methods/worktree'
+import { WORKTREE_METHODS } from '../runtime/rpc/methods/workspaces/worktree'
 import type { TelegramWorkspace } from './telegram-session-port'
 
 const CreatedWorktree = z.object({ worktree: z.object({ id: z.string() }) })

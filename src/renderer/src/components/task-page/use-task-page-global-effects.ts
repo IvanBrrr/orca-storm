@@ -14,11 +14,11 @@ export function useTaskPageGlobalEffects(model: TaskPageJiraSummaryGenerationMod
     preflightStatusCurrent,
     linearStatusReady,
     jiraStatusReady,
-    tasksLoading,
+    githubListPending,
     tasksRefreshing,
     tasksFiltering
   } = model
-  const githubTasksBusy = tasksLoading || tasksRefreshing || tasksFiltering
+  const githubTasksBusy = githubListPending || tasksRefreshing || tasksFiltering
   useEffect(() => {
     if (!preflightStatusCurrent || !preflightStatusChecked) {
       void refreshPreflightStatus()

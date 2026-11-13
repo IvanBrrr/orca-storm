@@ -3,13 +3,13 @@ import { OrcaRuntimeService } from '../runtime/orca-runtime'
 import {
   createRestTestRig,
   type RestTestRig
-} from '../native-chat/agent-session-wire/structured-agent-session-rest-test-rig'
+} from '../native-chat/agent-session-wire/host/testing/structured-agent-session-rest-test-rig'
 import {
   hostTestAttachParams,
   HOST_TEST_SESSION,
   hostTestOperationId
-} from '../native-chat/agent-session-wire/structured-agent-session-host-test-data'
-import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/structured-agent-session-registry'
+} from '../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data'
+import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { TelegramOrcaSessions } from './telegram-orca-sessions'
 
 let rig: RestTestRig | undefined

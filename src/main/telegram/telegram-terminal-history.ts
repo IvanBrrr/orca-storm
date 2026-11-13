@@ -3,8 +3,8 @@ import type { RuntimeTerminalSummary } from '../../shared/runtime-terminal-contr
 import { isRootAgentJournalItem } from '../../shared/agent-session/journal/agent-session-journal-producer'
 import { isNoiseMessage } from '../../shared/native-chat/native-chat-noise'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { selectRuntimeHookAgentRowForPane } from '../runtime/runtime-mobile-agent-status-projection'
-import { nativeChatTranscriptPathOnExecutionHost } from '../native-chat/ssh-transcript-path'
+import { selectRuntimeHookAgentRowForPane } from '../runtime/session-lifecycle/projection/runtime-mobile-agent-status-projection'
+import { nativeChatTranscriptPathOnExecutionHost } from '../native-chat/transcript-filesystem/ssh-transcript-path'
 import { readNativeChatTranscriptTail } from '../native-chat/transcript-tail-reader'
 
 export async function readTelegramTerminalHistory(

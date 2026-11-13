@@ -45,34 +45,7 @@ function mountedHostState(hostId: string): HostStackNavigationState {
 }
 
 describe('mobile session route', () => {
-  it('keeps dynamic route identities raw for the navigator to encode', () => {
-    expect(
-      mobileSessionRouteTarget({
-        hostId: 'host/one',
-        worktreeId: 'repo::/Users/ada/orca/workspaces/fix #1',
-        name: 'Fix #1',
-        paneKey: 'pane/one',
-        executionHost: 'runtime:server-1'
-      })
-    ).toEqual({
-      name: '[hostId]/session/[worktreeId]',
-      params: {
-        hostId: 'host/one',
-        worktreeId: 'repo::/Users/ada/orca/workspaces/fix #1',
-        name: 'Fix #1',
-        paneKey: 'pane/one',
-        executionHost: 'runtime:server-1'
-      }
-    })
-  })
-
-  it('omits an absent workspace name instead of sending an empty param', () => {
-    expect(
-      mobileSessionRouteTarget({ hostId: 'host-1', worktreeId: 'repo::/tmp/wt' }).params
-    ).toEqual({ hostId: 'host-1', worktreeId: 'repo::/tmp/wt' })
-  })
-
-  it('mounts the host before replacing it with the session route', () => {
+  it('mounts the host, then opens the session over its list', () => {
     const harness = navigationHarness({ index: 0, routes: [{ name: 'index' }] })
     const push = vi.fn()
     const target = mobileSessionRouteTarget({
@@ -89,10 +62,40 @@ describe('mobile session route', () => {
     harness.setState(mountedHostState('host/one'))
 
     expect(harness.navigation.dispatch).toHaveBeenCalledWith({
-      type: 'REPLACE',
+      type: 'PUSH',
       target: '/h',
-      source: 'host-index',
       payload: target
     })
+  })
+
+  it('mounts the host, then puts a standalone session in place of its list', () => {
+    const harness = navigationHarness({ index: 0, routes: [{ name: 'index' }] })
+    const target = mobileSessionRouteTarget({
+      hostId: 'host/one',
+      worktreeId: 'repo::/tmp/wt',
+      standalone: true
+    })
+
+    navigateToHostStackRoute(
+      harness.navigation,
+      { push: vi.fn(), replace: vi.fn() },
+      'host/one',
+      target
+    )
+    harness.setState(mountedHostState('host/one'))
+
+    expect(harness.navigation.dispatch.mock.calls).toEqual([
+      [
+        {
+          type: 'REPLACE',
+          target: '/h',
+          source: 'host-index',
+          payload: {
+            name: '[hostId]/session/[worktreeId]',
+            params: { hostId: 'host/one', worktreeId: 'repo::/tmp/wt', standalone: '1' }
+          }
+        }
+      ]
+    ])
   })
 })

@@ -1,14 +1,15 @@
-import type { GitHubWorkItem } from '../github/work-item-types'
+import type { SmartWorkspaceSourceRow } from './smart-workspace-source-row'
+export type { SmartWorkspaceSourceRow } from './smart-workspace-source-row'
+import type { GitHubWorkItem } from '../github/work-items/work-item-types'
 import type { GitLabWorkItem } from '../gitlab-types'
-import type { PlaneWorkItem } from '../plane-types'
-import type { TaskSourceContext } from '../task-source-context'
 import type { JiraIssue } from '../jira/jira-types'
 import type { LinearIssue } from '../linear/issue-types'
 import type { LinearCollectionResult } from '../linear/workspace-types'
 import type { BaseRefSearchResult } from '../repo-types'
+import { branchRefLabel, branchRefLabels } from '../git/refs/branch-ref-label'
 import { parseJiraIssueUrl } from '../jira/jira-issue-url'
 import { buildJiraTextMatchJql } from '../jira/jira-search-input-jql'
-import type { GitHubIssueOrPRLink } from '../github/links'
+import type { GitHubIssueOrPRLink } from '../github/repositories/links'
 import {
   buildSmartWorkspaceUrlSourceRows,
   type SmartWorkspaceGitLabUrlIntent
@@ -21,21 +22,6 @@ export {
 } from './smart-workspace-source-query'
 
 export type SmartNameMode = 'smart' | 'github' | 'gitlab' | 'branches' | 'linear' | 'jira' | 'text'
-
-export type SmartWorkspaceSourceRow =
-  | { kind: 'use-name'; value: string; name: string }
-  | { kind: 'create-branch'; value: string; name: string }
-  | { kind: 'github'; value: string; item: GitHubWorkItem }
-  | { kind: 'gitlab'; value: string; item: GitLabWorkItem }
-  | { kind: 'branch'; value: string; refName: string; localBranchName: string }
-  | { kind: 'linear'; value: string; issue: LinearIssue }
-  | { kind: 'jira'; value: string; issue: JiraIssue }
-  | {
-      kind: 'plane'
-      value: string
-      issue: Pick<PlaneWorkItem, 'key' | 'title' | 'url'>
-      sourceContext: TaskSourceContext
-    }
 
 type LinearIssueSourceInput = LinearIssue[] | LinearCollectionResult<LinearIssue> | null | undefined
 
@@ -291,16 +277,20 @@ export function buildSmartWorkspaceSourceRows({
   const shouldShowBranches = mode === 'branches' || (mode === 'smart' && trimmed.length > 0)
   if (shouldShowBranches) {
     const branchExactMatch = branches.some(
-      (branch) => branch.refName === trimmed || branch.localBranchName === trimmed
+      (branch) => branchRefLabel(branch.refName) === trimmed || branch.localBranchName === trimmed
     )
     if (trimmed && mode === 'branches' && !branchExactMatch) {
       nextRows.push({ kind: 'create-branch', value: 'create-branch', name: trimmed })
     }
+    const labels = branchRefLabels(branches.map((branch) => branch.refName))
     nextRows.push(
       ...branches.map((branch) => ({
         kind: 'branch' as const,
         value: `branch-${branch.refName}`,
         refName: branch.refName,
+        ...(labels.get(branch.refName) !== branchRefLabel(branch.refName)
+          ? { label: labels.get(branch.refName) }
+          : {}),
         localBranchName: branch.localBranchName
       }))
     )

@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { createBrowserUuid } from '@/lib/browser-uuid'
+import { createUuidV4 as createBrowserUuid } from '../../../../shared/uuid-v4'
 import {
   planeGetWorkItem,
   planeSearchWorkItems,
   planeStatus,
   planeCancelSearchWorkItems
 } from '@/runtime/runtime-plane-client'
-import { buildTaskSourceContextFromRepo } from '../../../../shared/task-source-context'
+import { buildTaskSourceContextFromRepo } from '../../../../shared/work-items/task-source-context'
 import { parsePlaneWorkItemKey } from '../../../../shared/plane-work-item-key-search'
 import { buildPlaneWorkItemUrl } from '../../../../shared/plane-work-item-url'
 import {

@@ -1,8 +1,8 @@
 import type { GlobalSettings } from '../../../shared/global-settings-types'
-import type { TaskSourceContext } from '../../../shared/task-source-context'
+import type { TaskSourceContext } from '../../../shared/work-items/task-source-context'
 import type { RuntimeClientTarget } from '../../../shared/runtime-client-target'
-import { defaultScopeHost } from '@/lib/default-creation-host'
-import { taskSourceRuntimeTarget } from '@/lib/task-source-runtime-target'
+import { defaultScopeHost } from '@/runtime/hosts/selection/default-creation-host'
+import { taskSourceRuntimeTarget } from '@/lib/work-items/task-source-runtime-target'
 
 export type RuntimePlaneSettings =
   | Pick<GlobalSettings, 'activeRuntimeEnvironmentId'>

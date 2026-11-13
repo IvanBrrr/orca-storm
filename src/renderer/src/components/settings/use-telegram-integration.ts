@@ -1,3 +1,4 @@
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TelegramIntegrationStatus } from '../../../../shared/telegram-integration'
 import { translate } from '@/i18n/i18n'
@@ -40,11 +41,16 @@ export function useTelegramIntegration() {
       refreshing = false
     }
     void refresh()
-    const timer = setInterval(() => void refresh(), 3000)
+    const stopPolling = installWindowVisibilityInterval({
+      run: () => void refresh(),
+      intervalMs: 3000,
+      runOnVisible: () => void refresh(),
+      slowWhileUnfocused: true
+    })
     return () => {
       disposed = true
       mounted.current = false
-      clearInterval(timer)
+      stopPolling()
     }
   }, [])
 

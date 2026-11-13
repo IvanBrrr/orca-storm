@@ -7,17 +7,19 @@ import {
   referenceRepo,
   referenceReview,
   referenceWorkspace
-} from './workspace-reference-fixtures.test-support'
+} from './workspace-card/review/workspace-reference-fixtures.test-support'
 import type { Worktree } from '../../../../shared/worktree/types'
-import type { WorktreeCardPrDisplay } from './worktree-card-pr-display'
-import { openAppHttpLink } from '@/lib/app-http-link-open'
-import { readWorkspaceReferenceDetails } from './workspace-reference-detail-read'
-import { getWorkspaceReferenceRequest } from './workspace-reference-details'
-import type * as WorkspaceReferenceDetailsModule from './workspace-reference-details'
+import type { WorktreeCardPrDisplay } from './workspace-card/review/worktree-card-pr-display'
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { readWorkspaceReferenceDetails } from './workspace-card/review/workspace-reference-detail-read'
+import { getWorkspaceReferenceRequest } from './workspace-card/review/workspace-reference-details'
+import type * as WorkspaceReferenceDetailsModule from './workspace-card/review/workspace-reference-details'
 
-vi.mock('@/lib/app-http-link-open', () => ({ openAppHttpLink: vi.fn() }))
-vi.mock('./workspace-reference-detail-read', () => ({ readWorkspaceReferenceDetails: vi.fn() }))
-vi.mock('./workspace-reference-details', async (importOriginal) => {
+vi.mock('@/lib/browser/navigation/app-http-link-open', () => ({ openAppHttpLink: vi.fn() }))
+vi.mock('./workspace-card/review/workspace-reference-detail-read', () => ({
+  readWorkspaceReferenceDetails: vi.fn()
+}))
+vi.mock('./workspace-card/review/workspace-reference-details', async (importOriginal) => {
   const actual = await importOriginal<typeof WorkspaceReferenceDetailsModule>()
   return { ...actual, getWorkspaceReferenceRequest: vi.fn() }
 })

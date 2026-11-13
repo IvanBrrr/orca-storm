@@ -1,5 +1,5 @@
-import type { TaskProvider } from '../../../shared/task-providers'
-import type { TaskProviderIdentity } from '../../../shared/task-provider-identity'
+import type { TaskProvider } from '../../../shared/work-items/task-providers'
+import type { TaskProviderIdentity } from '../../../shared/work-items/task-provider-identity'
 
 // Extracted so adding a task provider touches one switch per concern instead of
 // the same switch copied into the automations and task-source surfaces.

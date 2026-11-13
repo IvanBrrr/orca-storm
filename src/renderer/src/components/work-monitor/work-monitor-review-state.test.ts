@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Repo } from '../../../../shared/repo-types'
-import type { GitHubWorkItem } from '../../../../shared/github/work-item-types'
+import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import { buildMonitorRows } from './work-monitor-model'
 import { loadMonitorReviewState } from './work-monitor-review-state'
 
 const { lookup, lookupByRepo } = vi.hoisted(() => ({ lookup: vi.fn(), lookupByRepo: vi.fn() }))
-vi.mock('@/lib/github-work-item-source-lookup', () => ({
+vi.mock('@/lib/work-items/github/github-work-item-source-lookup', () => ({
   lookupGitHubWorkItemForSource: lookup,
   lookupGitHubWorkItemByOwnerRepoForSource: lookupByRepo
 }))

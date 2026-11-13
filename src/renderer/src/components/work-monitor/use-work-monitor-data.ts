@@ -1,3 +1,4 @@
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Repo } from '../../../../shared/repo-types'
 import type { PlaneConnectionStatus } from '../../../../shared/plane-types'
@@ -62,14 +63,22 @@ export function useWorkMonitorData(
   }, [context, settings, refreshNonce, checking, repos, status, projectId])
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      if (document.visibilityState === 'visible' && useAppStore.getState().activeView === 'tasks') {
-        refresh()
-      }
-    }, 300_000)
+    const stopPolling = installWindowVisibilityInterval({
+      run: () => {
+        if (
+          document.visibilityState === 'visible' &&
+          useAppStore.getState().activeView === 'tasks'
+        ) {
+          refresh()
+        }
+      },
+      runOnVisible: () => {},
+      intervalMs: 300_000,
+      slowWhileUnfocused: true
+    })
     const unsubscribe = window.api.gh.onWorkItemMutated(refresh)
     return () => {
-      clearInterval(timer)
+      stopPolling()
       unsubscribe()
     }
   }, [refresh])

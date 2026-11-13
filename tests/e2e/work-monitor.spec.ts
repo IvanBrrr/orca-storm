@@ -1,5 +1,5 @@
 import { test, expect } from './helpers/orca-app'
-import type { GitHubWorkItem } from '../../src/shared/github/work-item-types'
+import type { GitHubWorkItem } from '../../src/shared/github/work-items/work-item-types'
 import type { PlaneWorkItem } from '../../src/shared/plane-types'
 
 test('work monitor renders personal turns, linked details and team queues', async ({

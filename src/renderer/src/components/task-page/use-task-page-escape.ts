@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { hasVisibleOverlay } from '@/lib/visible-overlay'
+import { hasVisibleOverlay } from '@/lib/overlay-interaction/visible-overlay'
 
 export function useTaskPageEscape(
   activeModal: string,

@@ -1,8 +1,6 @@
+import { RUNTIME_CAPABILITIES } from '../../../../shared/protocol-version'
 import { describe, expect, it } from 'vitest'
-import {
-  PLANE_PROVIDER_RUNTIME_CAPABILITY,
-  RUNTIME_CAPABILITIES
-} from '../../../../shared/protocol-version'
+import { PLANE_PROVIDER_RUNTIME_CAPABILITY } from '../../../../shared/work-items/task-source-runtime-capabilities'
 import { PLANE_METHODS } from './plane'
 
 describe('plane runtime capability', () => {

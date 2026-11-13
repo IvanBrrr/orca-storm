@@ -2,7 +2,7 @@ import type { PlaneWorkItem } from '../../../shared/plane-types'
 import {
   normalizeTaskSourceContext,
   type TaskSourceContext
-} from '../../../shared/task-source-context'
+} from '../../../shared/work-items/task-source-context'
 
 /**
  * Binds a Plane work item to the source context stored with the workspace it

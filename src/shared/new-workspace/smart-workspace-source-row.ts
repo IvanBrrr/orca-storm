@@ -1,0 +1,22 @@
+import type { GitHubWorkItem } from '../github/work-items/work-item-types'
+import type { GitLabWorkItem } from '../gitlab-types'
+import type { PlaneWorkItem } from '../plane-types'
+import type { TaskSourceContext } from '../work-items/task-source-context'
+import type { JiraIssue } from '../jira/jira-types'
+import type { LinearIssue } from '../linear/issue-types'
+
+export type SmartWorkspaceSourceRow =
+  | { kind: 'use-name'; value: string; name: string }
+  | { kind: 'create-branch'; value: string; name: string }
+  | { kind: 'github'; value: string; item: GitHubWorkItem }
+  | { kind: 'gitlab'; value: string; item: GitLabWorkItem }
+  | { kind: 'branch'; value: string; refName: string; localBranchName: string; label?: string }
+  | { kind: 'linear'; value: string; issue: LinearIssue }
+  | { kind: 'jira'; value: string; issue: JiraIssue }
+  | {
+      kind: 'plane'
+      value: string
+      issue: Pick<PlaneWorkItem, 'key' | 'title' | 'url'>
+      sourceContext: TaskSourceContext
+    }
+

@@ -5,7 +5,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { translate } from '@/i18n/i18n'
-import { IntegrationCardDetails, IntegrationCardShell } from './integration-card-shell'
+import {
+  IntegrationCardDetails,
+  IntegrationCardShell
+} from '../integrations/presentation/integration-card-shell'
 import { useTelegramIntegration } from './use-telegram-integration'
 
 export function TelegramIntegrationCard(): React.JSX.Element {

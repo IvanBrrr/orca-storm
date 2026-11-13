@@ -17,8 +17,9 @@ import type {
   PlaneWorkspace,
   PlaneWorkspaceSelection
 } from '../../../shared/plane-types'
-import { PLANE_PROVIDER_RUNTIME_CAPABILITY } from '../../../shared/protocol-version'
-import { callRuntimeRpc, runtimeEnvironmentSupportsCapability } from './runtime-rpc-client'
+import { PLANE_PROVIDER_RUNTIME_CAPABILITY } from '../../../shared/work-items/task-source-runtime-capabilities'
+import { callRuntimeRpc } from './rpc/calls/runtime-rpc-call'
+import { runtimeEnvironmentSupportsCapability } from './rpc/compatibility/runtime-capability-proof'
 import { getPlaneRuntimeTarget, type RuntimePlaneSettings } from './runtime-plane-target'
 
 export type { RuntimePlaneSettings } from './runtime-plane-target'

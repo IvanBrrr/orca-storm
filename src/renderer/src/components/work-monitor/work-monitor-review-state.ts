@@ -1,10 +1,10 @@
 import type { Repo } from '../../../../shared/repo-types'
-import type { GitHubWorkItem } from '../../../../shared/github/work-item-types'
+import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import { mapSettledWithConcurrency } from '../../../../shared/map-with-concurrency'
 import {
   lookupGitHubWorkItemByOwnerRepoForSource,
   lookupGitHubWorkItemForSource
-} from '@/lib/github-work-item-source-lookup'
+} from '@/lib/work-items/github/github-work-item-source-lookup'
 import { getTaskPageRepoSourceContext } from '../task-page/task-page-source-context'
 
 const DETAIL_LIMIT = 100

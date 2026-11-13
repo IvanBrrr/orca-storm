@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { GitHubWorkItem } from '../../../../shared/github/work-item-types'
+import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type { PlaneWorkItem } from '../../../../shared/plane-types'
 import { buildMonitorRows, monitorPeople, personalMonitorLane } from './work-monitor-model'
 

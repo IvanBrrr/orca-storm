@@ -1,5 +1,14 @@
 import type { Ref } from 'react'
-import { ScrollView, StyleSheet, View, type ScrollViewProps, type ViewStyle } from 'react-native'
+import {
+  ScrollView,
+  View,
+  type ScrollViewProps,
+  type ViewStyle,
+  type ScrollViewInstance
+} from 'react-native'
+import { colors } from '../../../theme/mobile-theme'
+import { themedStyleSheet } from '../../../theme/themed-styles'
+import { useMobileColorScheme } from '../../../theme/use-mobile-color-scheme'
 
 // Reverse anchoring gives scrollTop=0 at the tail and negative offsets above; disable browser anchoring because the list restores parked readers itself.
 export function MobileNativeChatPageScroll({
@@ -7,7 +16,8 @@ export function MobileNativeChatPageScroll({
   children,
   contentContainerStyle,
   ...props
-}: ScrollViewProps & { ref?: Ref<ScrollView> }) {
+}: ScrollViewProps & { ref?: Ref<ScrollViewInstance> }) {
+  useMobileColorScheme()
   return (
     <ScrollView
       ref={ref}
@@ -21,13 +31,18 @@ export function MobileNativeChatPageScroll({
 }
 
 // RN Web passes it through to CSS; ViewStyle doesn't name it.
-const endAnchored: ViewStyle & { overflowAnchor: 'none' } = {
-  flexDirection: 'column-reverse',
-  overflowAnchor: 'none'
-}
+type EndAnchored = ViewStyle & { overflowAnchor: 'none' }
 
-const pageScroll = StyleSheet.create({
-  endAnchored,
-  // A short chat still fills the screen from the top.
-  content: { flexGrow: 1, flexShrink: 0 }
+const pageScroll = themedStyleSheet(() => {
+  const endAnchored: EndAnchored = {
+    flexDirection: 'column-reverse',
+    overflowAnchor: 'none',
+    // Opaque scroller layer: some Android GPUs draw its transparent pixels black during selection (#36553).
+    backgroundColor: colors.bgBase
+  }
+  return {
+    endAnchored,
+    // A short chat still fills the screen from the top.
+    content: { flexGrow: 1, flexShrink: 0 }
+  }
 })

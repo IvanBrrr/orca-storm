@@ -17,11 +17,14 @@ const LOCAL = { activeRuntimeEnvironmentId: null }
 
 async function loadClient(target: 'local' | 'environment') {
   vi.resetModules()
-  vi.doMock('./runtime-rpc-client', () => ({
+  vi.doMock('./rpc/calls/runtime-rpc-call', () => ({
     callRuntimeRpc: callRuntimeRpcMock,
-    runtimeEnvironmentSupportsCapability: supportsCapabilityMock,
+
     getActiveRuntimeTarget: () =>
       target === 'environment' ? { kind: 'environment', environmentId: 'env-1' } : { kind: 'local' }
+  }))
+  vi.doMock('./rpc/compatibility/runtime-capability-proof', () => ({
+    runtimeEnvironmentSupportsCapability: supportsCapabilityMock
   }))
   return import('./runtime-plane-client')
 }

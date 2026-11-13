@@ -1,18 +1,40 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { OrchestrationDb } from '../runtime/orchestration/db'
+import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type {
   RuntimeTerminalListResult,
   RuntimeTerminalSummary
 } from '../../shared/runtime-terminal-contracts'
-import type { AgentStatusIpcPayload } from '../../shared/agent-status-types'
+import type { AgentStatusIpcPayload } from '../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { TelegramTerminalSessions } from './telegram-terminal-sessions'
 import { telegramTerminalSessionId } from './telegram-terminal-projection'
-import { createAgentPromptSubmissionRuntime } from '../runtime/agent-prompt-submission-runtime-test-fixture'
+import { createAgentPromptSubmissionRuntime } from '../runtime/terminal/input/agent-prompt-submission-runtime-test-fixture'
 import { RpcDispatcher } from '../runtime/rpc/dispatcher'
 import { TERMINAL_SEND_METHODS } from '../runtime/rpc/methods/terminal/terminal-send-method'
 
-vi.mock('../git/worktree', () => ({
+vi.mock('../git/worktrees/catalog/worktree-scan-cache', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  listWorktrees: vi.fn().mockResolvedValue([
+    {
+      path: '/tmp/worktree-a',
+      head: 'abc',
+      branch: 'feature/test',
+      isBare: false,
+      isMainWorktree: false
+    }
+  ]),
+  listWorktreesStrict: vi.fn().mockResolvedValue([
+    {
+      path: '/tmp/worktree-a',
+      head: 'abc',
+      branch: 'feature/test',
+      isBare: false,
+      isMainWorktree: false
+    }
+  ])
+}))
+vi.mock('../git/worktrees/catalog/worktree-listing', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   listWorktrees: vi.fn().mockResolvedValue([
     {
       path: '/tmp/worktree-a',

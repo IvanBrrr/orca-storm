@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
 import { OrcaRuntimeService } from '../runtime/orca-runtime'
-import type { AgentStatusIpcPayload } from '../../shared/agent-status-types'
+import type { AgentStatusIpcPayload } from '../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { RuntimeTerminalSummary } from '../../shared/runtime-terminal-contracts'
 import { readTelegramTerminalHistory } from './telegram-terminal-history'
 

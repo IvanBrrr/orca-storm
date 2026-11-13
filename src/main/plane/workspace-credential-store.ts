@@ -7,7 +7,7 @@ import {
   credentialFileHasContent,
   readStoredCredentialToken,
   writeEncryptedCredential
-} from '../integration-credential-file'
+} from '../credentials/integration-credential-file'
 import type { PlaneWorkspace, PlaneWorkspaceSelection } from '../../shared/plane-types'
 
 export type PlaneWorkspaceFile = {

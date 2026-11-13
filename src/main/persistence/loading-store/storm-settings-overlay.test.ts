@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { profileStateDatabaseFile } from '../profile-state/profile-state-database'
+import { profileStateDatabaseFile } from '../../../shared/profile-state-storage-paths'
 
 vi.mock('electron', () => ({
   app: {
@@ -22,12 +22,13 @@ vi.mock('../../telemetry/client', () => ({ track: () => {} }))
 vi.mock('../../telemetry/cohort-classifier', () => ({
   getCohortAtEmit: () => ({ nth_repo_added: 2 })
 }))
-vi.mock('../../ssh/ssh-config-parser', () => ({
+vi.mock('../../ssh/config/ssh-config-parser', () => ({
   loadUserSshConfig: () => ({ hosts: [] }),
   sshConfigHostsToTargets: () => []
 }))
 
-const { createProfileStateStore } = await import('../profile-state/profile-state-store-factory')
+const { createProfileStateStore } =
+  await import('../profile-state/startup/profile-state-store-factory')
 const dirs: string[] = []
 
 afterEach(() => {

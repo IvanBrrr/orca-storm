@@ -1,4 +1,4 @@
-import type { GitHubWorkItem } from '../../../../shared/github/work-item-types'
+import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type { PlaneWorkItem } from '../../../../shared/plane-types'
 
 export type MonitorLane = 'author' | 'reviewer' | 'waiting' | 'working' | 'finish' | 'unknown'

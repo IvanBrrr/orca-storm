@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto'
 import type { RuntimeTerminalSummary } from '../../shared/runtime-terminal-contracts'
-import type { AgentStatusIpcPayload } from '../../shared/agent-status-types'
+import type { AgentStatusIpcPayload } from '../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { TelegramSession } from './telegram-session-port'
-import { selectFreshExplicitAgentStatusRow } from '../runtime/runtime-hook-agent-row-selection'
-import { parsePaneKey } from '../../shared/stable-pane-id'
+import { selectFreshExplicitAgentStatusRow } from '../runtime/workspaces/process-listing/runtime-hook-agent-row-selection'
+import { parsePaneKey } from '../../shared/workspace-layout/stable-pane-id'
 
 export function telegramTerminalSessionSurface(
   terminal: RuntimeTerminalSummary

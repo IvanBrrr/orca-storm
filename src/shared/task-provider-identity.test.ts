@@ -4,7 +4,7 @@ import {
   isStoredTaskProviderIdentity,
   normalizeTaskProviderIdentity,
   taskProviderIdentityCachePart
-} from './task-provider-identity'
+} from './work-items/task-provider-identity'
 
 const stored = {
   provider: 'plane',

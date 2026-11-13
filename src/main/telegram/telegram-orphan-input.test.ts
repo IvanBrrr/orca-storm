@@ -1,10 +1,10 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { createAgentPromptSubmissionRuntime } from '../runtime/agent-prompt-submission-runtime-test-fixture'
-import { OrchestrationDb } from '../runtime/orchestration/db'
+import { createAgentPromptSubmissionRuntime } from '../runtime/terminal/input/agent-prompt-submission-runtime-test-fixture'
+import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { TelegramTerminalSessions } from './telegram-terminal-sessions'
 import { telegramTerminalSessionId } from './telegram-terminal-projection'
 
-vi.mock('../git/worktree', () => {
+vi.mock('../git/worktrees/catalog/worktree-scan-cache', async (importOriginal) => {
   const worktree = {
     path: '/tmp/worktree-a',
     head: 'abc',
@@ -13,6 +13,21 @@ vi.mock('../git/worktree', () => {
     isMainWorktree: false
   }
   return {
+    ...(await importOriginal<Record<string, unknown>>()),
+    listWorktrees: vi.fn(async () => [worktree]),
+    listWorktreesStrict: vi.fn(async () => [worktree])
+  }
+})
+vi.mock('../git/worktrees/catalog/worktree-listing', async (importOriginal) => {
+  const worktree = {
+    path: '/tmp/worktree-a',
+    head: 'abc',
+    branch: 'feature',
+    isBare: false,
+    isMainWorktree: false
+  }
+  return {
+    ...(await importOriginal<Record<string, unknown>>()),
     listWorktrees: vi.fn(async () => [worktree]),
     listWorktreesStrict: vi.fn(async () => [worktree])
   }
