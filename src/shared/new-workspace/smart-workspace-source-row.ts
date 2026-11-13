@@ -19,4 +19,3 @@ export type SmartWorkspaceSourceRow =
       issue: Pick<PlaneWorkItem, 'key' | 'title' | 'url'>
       sourceContext: TaskSourceContext
     }
-

@@ -1,3 +1,4 @@
+import type { GlobalSettings } from '../../../shared/global-settings-types'
 import { homedir } from 'node:os'
 import { getDefaultPersistedState } from '../../../shared/constants'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -85,16 +86,16 @@ export function loadStormSettingsOverlay(
   }
 }
 
-export function applyStormSettingsOverlay<T extends Record<string, unknown>>(
+export function applyStormSettingsOverlay(
   runtime: {
     stormSettingsOverlay?: boolean
-    canonicalSettingsRaw?: T | null
+    canonicalSettingsRaw?: GlobalSettings | null
     dataFile: string
     loadNeedsSave: boolean
   },
-  settings: T,
+  settings: GlobalSettings,
   fresh = false
-): T {
+): GlobalSettings {
   if (!runtime.stormSettingsOverlay) {
     return settings
   }

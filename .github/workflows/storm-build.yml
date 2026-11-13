@@ -109,8 +109,8 @@ jobs:
         if: matrix.target == 'win'
         shell: bash
         run: |
-          node config/scripts/build-windows-process-tree-addon.mjs --arch=x64
-          node config/scripts/build-windows-process-tree-addon.mjs --arch=arm64
+          node config/scripts/native-build/windows/build-windows-process-tree-addon.mjs --arch=x64
+          node config/scripts/native-build/windows/build-windows-process-tree-addon.mjs --arch=arm64
       - name: Typecheck
         run: pnpm run typecheck:ci --bun-concurrency=2 --bun-threads=2
       - name: Build
