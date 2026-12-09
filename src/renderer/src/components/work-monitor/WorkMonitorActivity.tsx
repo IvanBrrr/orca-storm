@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { PRComment } from '../../../../shared/github/comments/comment-types'
-import { mapSettledWithConcurrency } from '../../../../shared/map-with-concurrency'
+import { mapSettledWithConcurrency } from '../../../../shared/concurrency/map-with-concurrency'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import { formatUiRelativeTimeFromDate } from '@/i18n/relative-time-format'

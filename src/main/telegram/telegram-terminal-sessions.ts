@@ -1,11 +1,11 @@
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { getAppEnvironment } from '../../shared/app-environment'
+import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { sanitizeAgentSessionAttachmentName } from '../../shared/agent-session/agent-session-attachments'
-import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import { ORCHESTRATION_CONTRACT_VERSION } from '../../shared/orchestration/orchestration-runtime-capabilities'
-import type { RuntimeTerminalSummary } from '../../shared/runtime-terminal-contracts'
+import type { RuntimeTerminalSummary } from '../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { RpcDispatcher } from '../runtime/rpc/dispatcher'
@@ -73,11 +73,11 @@ export class TelegramTerminalSessions {
       }
       const projection = projectTelegramTerminal(terminal, rows)
       projection.session.name =
-        this.runtime.orchestrationSenderNames.nameOf({
+        this.runtime.orchestrationSenderNames.snapshotOf({
           address: terminal.handle,
           terminalHandle: terminal.handle,
           orcaSessionId: null
-        }) ?? projection.session.name
+        }).name ?? projection.session.name
       found.add(projection.session.id)
       this.entries.set(projection.session.id, { terminal, ...projection })
     }

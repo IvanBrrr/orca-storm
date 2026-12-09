@@ -1,6 +1,14 @@
-import type { GlobalSettings } from '../../../shared/global-settings-types'
+import { createHash } from 'node:crypto'
+import type { StoreRuntimeState } from './store-runtime-state'
+import {
+  PROTECTED_SECRET_SLOT,
+  type ProtectedSecretRetentionUpdate
+} from '../../credentials/protected-secret-persistence'
+import { stripRetiredGlobalSettings } from '../applying-settings/terminal-settings-migrations'
+import { LEGACY_OPENCODE_GO_API_KEY_SLOT } from './profile-loading/legacy-opencode-go-api-key-migration'
+import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { homedir } from 'node:os'
-import { getDefaultPersistedState } from '../../../shared/constants'
+import { getDefaultPersistedState } from '../../../shared/orca-profiles/constants'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -111,4 +119,56 @@ export function getDefaultEditionState(runtime: Parameters<typeof applyStormSett
   const state = getDefaultPersistedState(homedir())
   state.settings = applyStormSettingsOverlay(runtime, state.settings, true)
   return state
+}
+
+type SettingsSerializationRuntime = Pick<
+  StoreRuntimeState,
+  'state' | 'protectedSecrets' | 'originalExperimentalNativeChat'
+> &
+  Partial<Pick<StoreRuntimeState, 'stormSettingsOverlay' | 'lastStormSettingsHash'>>
+
+export function serializeProfileSettings(
+  runtime: SettingsSerializationRuntime,
+  encrypt: (slot: string, plaintext: string) => string
+) {
+  return {
+    ...stripRetiredGlobalSettings(runtime.state.settings),
+    ...runtime.originalExperimentalNativeChat,
+    opencodeSessionCookie: encrypt(
+      PROTECTED_SECRET_SLOT.opencodeSessionCookie,
+      runtime.state.settings.opencodeSessionCookie
+    ),
+    ...(runtime.protectedSecrets.sealedBlob(LEGACY_OPENCODE_GO_API_KEY_SLOT)
+      ? { opencodeGoApiKey: encrypt(LEGACY_OPENCODE_GO_API_KEY_SLOT, '') }
+      : {}),
+    httpProxyUrl: encrypt(
+      PROTECTED_SECRET_SLOT.httpProxyUrl,
+      runtime.state.settings.httpProxyUrl ?? ''
+    )
+  }
+}
+export function buildStormSettingsPayload(runtime: SettingsSerializationRuntime):
+  | {
+      payload: Buffer
+      stateHash: string
+      protectedSecretUpdates: ProtectedSecretRetentionUpdate[]
+    }
+  | undefined {
+  if (!runtime.stormSettingsOverlay) {
+    return undefined
+  }
+  const settings = stripRetiredGlobalSettings(runtime.state.settings)
+  const stateHash = createHash('sha256').update(JSON.stringify(settings)).digest('hex')
+  if (stateHash === runtime.lastStormSettingsHash) {
+    return undefined
+  }
+  const protectedSecretUpdates: ProtectedSecretRetentionUpdate[] = []
+  const encrypted = serializeProfileSettings(runtime, (slot, plaintext) => {
+    const result = runtime.protectedSecrets.encrypt(slot, plaintext)
+    if (result.retentionUpdate) {
+      protectedSecretUpdates.push(result.retentionUpdate)
+    }
+    return result.blob
+  })
+  return { payload: Buffer.from(JSON.stringify(encrypted)), stateHash, protectedSecretUpdates }
 }

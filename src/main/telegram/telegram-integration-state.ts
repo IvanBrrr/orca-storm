@@ -2,10 +2,10 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomBytes, createHash, randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { getSecretStore } from '../../shared/secret-store'
-import { SendBodyStructure } from '../../shared/rpc-contract/structured-agent-session-message-params'
+import { getSecretStore } from '../../shared/secure-storage/secret-store'
+import { SendBodyStructure } from '../../shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
 import { AtomicSnapshotWriter } from '../persistence/atomic-snapshot-writer'
-import { createStructuredAgentSessionOperationId } from '../../shared/agent-session/lifecycle/structured-agent-session-mutation'
+import { createStructuredAgentSessionOperationId } from '../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import { TelegramMessage } from './telegram-bot-schema'
 
 const PromptAnswer = z.object({

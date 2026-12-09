@@ -1,4 +1,5 @@
-import { defineMethod } from '../core'
+import { assertIntegrationCredentialCaller } from '../callers/integration-credential-caller'
+import { defineMethod, notShared } from '../core'
 import {
   AddComment,
   Connect,
@@ -21,81 +22,98 @@ import {
 export const PLANE_METHODS = [
   defineMethod({
     name: 'plane.connect',
-    permission: 'accounts-admin',
+    ...notShared('accounts-admin'),
     params: Connect,
-    handler: async (params, { runtime }) =>
-      runtime.planeConnect({
+    handler: async (params, context) => {
+      assertIntegrationCredentialCaller(
+        context,
+        'Change Plane access in Storca Settings > Integrations.'
+      )
+      return context.runtime.planeConnect({
         baseUrl: params.baseUrl.trim(),
         workspaceSlug: params.workspaceSlug.trim(),
         apiToken: params.apiToken.trim(),
         ...(params.appUrl ? { appUrl: params.appUrl.trim() } : {})
       })
+    }
   }),
   defineMethod({
     name: 'plane.disconnect',
-    permission: 'accounts-admin',
+    ...notShared('accounts-admin'),
     params: WorkspaceScope,
-    handler: async (params, { runtime }) => runtime.planeDisconnect(params?.workspaceId)
+    handler: async (params, context) => {
+      assertIntegrationCredentialCaller(
+        context,
+        'Change Plane access in Storca Settings > Integrations.'
+      )
+      return context.runtime.planeDisconnect(params?.workspaceId)
+    }
   }),
   defineMethod({
     name: 'plane.status',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: null,
     handler: async (_params, { runtime }) => runtime.planeStatus()
   }),
   defineMethod({
     name: 'plane.selectWorkspace',
-    permission: 'accounts-admin',
+    ...notShared('accounts-admin'),
     params: SelectWorkspace,
-    handler: async (params, { runtime }) => runtime.planeSelectWorkspace(params.workspaceId)
+    handler: async (params, context) => {
+      assertIntegrationCredentialCaller(
+        context,
+        'Change Plane access in Storca Settings > Integrations.'
+      )
+      return context.runtime.planeSelectWorkspace(params.workspaceId)
+    }
   }),
   defineMethod({
     name: 'plane.testConnection',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: WorkspaceScope,
     handler: async (params, { runtime }) => runtime.planeTestConnection(params?.workspaceId)
   }),
   defineMethod({
     name: 'plane.listProjects',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: WorkspaceScope,
     handler: async (params, { runtime }) => runtime.planeListProjects(params?.workspaceId)
   }),
   defineMethod({
     name: 'plane.listStates',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: ProjectId,
     handler: async (params, { runtime }) =>
       runtime.planeListStates(params.projectId, params.workspaceId)
   }),
   defineMethod({
     name: 'plane.listLabels',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: ProjectId,
     handler: async (params, { runtime }) =>
       runtime.planeListLabels(params.projectId, params.workspaceId)
   }),
   defineMethod({
     name: 'plane.listMembers',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: WorkspaceScope,
     handler: async (params, { runtime }) => runtime.planeListMembers(params?.workspaceId)
   }),
   defineMethod({
     name: 'plane.listWorkItems',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: ListWorkItems,
     handler: async (params, { runtime }) => runtime.planeListWorkItems(params)
   }),
   defineMethod({
     name: 'plane.getWorkItem',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: GetWorkItem,
     handler: async (params, { runtime }) => runtime.planeGetWorkItem(params)
   }),
   defineMethod({
     name: 'plane.searchWorkItems',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: SearchWorkItems,
     // Why: search is hit per keystroke. Forwarding the transport signal lets a
     // disconnecting client release the request instead of running it to
@@ -105,25 +123,25 @@ export const PLANE_METHODS = [
   }),
   defineMethod({
     name: 'plane.workItemComments',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: WorkItemScope,
     handler: async (params, { runtime }) => runtime.planeWorkItemComments(params)
   }),
   defineMethod({
     name: 'plane.updateWorkItem',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: UpdateWorkItem,
     handler: async (params, { runtime }) => runtime.planeUpdateWorkItem(params)
   }),
   defineMethod({
     name: 'plane.addComment',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AddComment,
     handler: async (params, { runtime }) => runtime.planeAddComment(params)
   }),
   defineMethod({
     name: 'plane.createWorkItem',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: CreateWorkItem,
     handler: async (params, { runtime }) => runtime.planeCreateWorkItem(params)
   })

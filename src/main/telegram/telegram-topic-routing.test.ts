@@ -3,7 +3,7 @@ import { routeTelegramUpdate } from './telegram-update-router'
 import { TelegramTerminalSessions } from './telegram-terminal-sessions'
 import { telegramTerminalSessionId } from './telegram-terminal-projection'
 import { OrcaRuntimeService } from '../runtime/orca-runtime'
-import type { RuntimeTerminalSummary } from '../../shared/runtime-terminal-contracts'
+import type { RuntimeTerminalSummary } from '../../shared/terminal/runtime/runtime-terminal-contracts'
 import {
   telegramTestCallback,
   telegramTestFixture,

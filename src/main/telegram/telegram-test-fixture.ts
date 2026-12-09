@@ -9,7 +9,7 @@ import {
   setSecretStore,
   _resetSecretStoreForTests,
   type SecretStore
-} from '../../shared/secret-store'
+} from '../../shared/secure-storage/secret-store'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import type { TelegramSession, TelegramSessionPort } from './telegram-session-port'
 import type { TelegramMessage, TelegramUpdate } from './telegram-bot-schema'

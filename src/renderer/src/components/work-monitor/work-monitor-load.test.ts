@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Repo } from '../../../../shared/repo-types'
+import type { Repo } from '../../../../shared/repository/repo-types'
 import type { PlaneProject, PlaneWorkItem } from '../../../../shared/plane-types'
 import { loadMonitorSnapshot } from './work-monitor-load'
 import { buildMonitorRows, personalMonitorLane } from './work-monitor-model'

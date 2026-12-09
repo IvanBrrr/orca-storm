@@ -95,3 +95,24 @@ export class RuntimePlaneCommands {
     return planeCreateWorkItem(args)
   }
 }
+
+export function bindPlaneCommands(instance: RuntimePlaneCommands): RuntimePlaneCommands {
+  return {
+    planeConnect: instance.planeConnect.bind(instance),
+    planeDisconnect: instance.planeDisconnect.bind(instance),
+    planeStatus: instance.planeStatus.bind(instance),
+    planeSelectWorkspace: instance.planeSelectWorkspace.bind(instance),
+    planeTestConnection: instance.planeTestConnection.bind(instance),
+    planeListProjects: instance.planeListProjects.bind(instance),
+    planeListStates: instance.planeListStates.bind(instance),
+    planeListLabels: instance.planeListLabels.bind(instance),
+    planeListMembers: instance.planeListMembers.bind(instance),
+    planeListWorkItems: instance.planeListWorkItems.bind(instance),
+    planeGetWorkItem: instance.planeGetWorkItem.bind(instance),
+    planeSearchWorkItems: instance.planeSearchWorkItems.bind(instance),
+    planeWorkItemComments: instance.planeWorkItemComments.bind(instance),
+    planeUpdateWorkItem: instance.planeUpdateWorkItem.bind(instance),
+    planeAddComment: instance.planeAddComment.bind(instance),
+    planeCreateWorkItem: instance.planeCreateWorkItem.bind(instance)
+  }
+}

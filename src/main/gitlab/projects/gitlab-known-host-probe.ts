@@ -1,10 +1,10 @@
-import { stripAnsiEscapeSequences } from '../../../shared/ansi-escape-sequences'
+import { stripAnsiEscapeSequences } from '../../../shared/terminal/protocol/escape/ansi-escape-sequences'
 import { runCoalescedProbe, type CoalescedProbes } from '../../git/remotes/coalesced-probe'
 import { extractExecError } from '../../git/command-runner/process-capture/exec-error'
 import { NEGATIVE_ENTRY_TTL_MS } from '../../git/remotes/remote-ref-probe-cache'
 import { glabExecFileAsync } from '../../git/command-runner/hosted-cli/glab-exec-file'
 import { DEFAULT_GITLAB_HOSTS, normalizeGitLabHost } from './project-ref-parser'
-import type { GitAdmissionTier } from '../../../shared/rpc-contract/git-admission-tier-params'
+import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
 
 export type LocalGitExecOptions = {
   wslDistro?: string
@@ -269,7 +269,7 @@ function rememberKnownHostsFailure(key: string, hosts: readonly string[]): void 
 export function parseGlabAuthStatusHosts(output: string): string[] {
   const hosts = new Set(parseGlabAuthenticatedHosts(output))
   // Preserve non-default web ports so same-host services retain distinct identity.
-  for (const line of output.split('\n')) {
+  for (const line of stripAnsiEscapeSequences(output).split(/\r?\n/)) {
     const bareLine = line.trim()
     const hostLine = bareLine.endsWith(':') ? bareLine.slice(0, -1) : bareLine
     if (

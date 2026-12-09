@@ -18,10 +18,10 @@ export default function TaskPage(): React.JSX.Element {
   const closeTaskPage = useAppStore((s) => s.closeTaskPage)
   const activeModal = useAppStore((s) => s.activeModal)
   const activeView = useAppStore((s) => s.activeView)
-  useTaskPageEscape(activeModal, closeTaskPage, activeView === 'tasks')
   const hasExplicitTarget = Object.keys(pageData).length > 0
   const [view, setView] = useState<WorkView>(hasExplicitTarget ? 'tasks' : 'attention')
   const [tasksVisited, setTasksVisited] = useState(hasExplicitTarget)
+  useTaskPageEscape(activeModal, closeTaskPage, activeView === 'tasks' && view !== 'tasks')
   const [monitorView, setMonitorView] = useState<'attention' | 'team' | null>(
     hasExplicitTarget ? null : 'attention'
   )

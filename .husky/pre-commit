@@ -1,2 +1,2 @@
 #!/usr/bin/env sh
-pnpm exec lint-staged --concurrent 2
+lint-staged --quiet --concurrent 2

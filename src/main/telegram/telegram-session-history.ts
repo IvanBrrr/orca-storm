@@ -1,6 +1,6 @@
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { isRootAgentJournalItem } from '../../shared/agent-session/journal/agent-session-journal-producer'
-import { isKnownHarnessInjectedUserTurnText } from '../../shared/harness-injected-user-turns'
+import { isKnownHarnessInjectedUserTurnText } from '../../shared/agent-session/journal/harness-injected-user-turns'
 import type { TelegramSessionContext } from './telegram-session-context'
 import type { TelegramSession } from './telegram-session-port'
 import type { TelegramTopic } from './telegram-integration-state'

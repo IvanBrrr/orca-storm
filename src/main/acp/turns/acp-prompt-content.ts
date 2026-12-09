@@ -9,30 +9,32 @@ import {
   agentSessionFailureWords,
   type AgentJournalDispatchRejection
 } from '../../../shared/agent-session/failures/agent-session-failure-words'
-import { formatNativeChatFileReference } from '../../../shared/agent-image-paste'
+import { formatNativeChatFileReference } from '../../../shared/native-chat/input/composer/agent-image-paste'
 import type { AgentJournalMessageItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import {
   agentInlineImageMimeType,
   isAgentInlineImageMimeType
-} from '../../../shared/agent-inline-image-types'
+} from '../../../shared/native-chat/input/composer/agent-inline-image-types'
 import type { NativeChatImageRefBlock } from '../../../shared/native-chat/native-chat-types'
 import {
   NodeFileReadTooLargeError,
   readNodeFileWithinLimit
 } from '../../../shared/file-content/node-bounded-file-reader'
+import type { AgentSessionPrependedContext } from '../../native-chat/agent-session-wire/providers/structured-agent-session-dispatch-input'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import { ACP_MAX_LINE_BYTES } from '../transport/acp-peer-limits'
 import { acpAgentName } from '../session/acp-structured-agent-definitions'
 import type { AcpStructuredConnection } from '../process/acp-structured-connection'
 import { acpSessionAcceptsImages } from '../protocol/acp-image-capability'
 import type { ContentBlock } from '../generated/acp-protocol.generated'
+import { acpFileMentionLinks } from './acp-file-mention-links'
 
 // Reserve space for the JSON-RPC envelope around the prompt blocks.
 const ACP_PROMPT_LINE_BUDGET = ACP_MAX_LINE_BYTES - 64 * 1024
 // Budget raw images for base64's 4:3 expansion and leave room for text.
 const ACP_PROMPT_TOTAL_IMAGE_MAX_BYTES = Math.floor((ACP_PROMPT_LINE_BUDGET * 3) / 4) - 1024 * 1024
-// OpenCode 2 fails the turn for any attachment over 20 MiB.
-const ACP_PROMPT_PER_IMAGE_MAX_BYTES = 20 * 1024 * 1024
+// OpenCode 2 fails the turn for any image or linked file over 20 MiB.
+const ACP_PROMPT_PER_ATTACHMENT_MAX_BYTES = 20 * 1024 * 1024
 const MAX_IMAGE_COUNT = 20
 const READ_TIMEOUT_MS = 15_000
 
@@ -74,8 +76,8 @@ async function imageBlock(
     if (bytes === 0) {
       throw attachmentProblem({ reason: 'empty' })
     }
-    if (bytes > ACP_PROMPT_PER_IMAGE_MAX_BYTES) {
-      throw attachmentProblem({ reason: 'tooLarge', limit: ACP_PROMPT_PER_IMAGE_MAX_BYTES })
+    if (bytes > ACP_PROMPT_PER_ATTACHMENT_MAX_BYTES) {
+      throw attachmentProblem({ reason: 'tooLarge', limit: ACP_PROMPT_PER_ATTACHMENT_MAX_BYTES })
     }
     if (bytes > remainingBytes) {
       throw attachmentProblem({ reason: 'totalTooLarge', limit: ACP_PROMPT_TOTAL_IMAGE_MAX_BYTES })
@@ -91,7 +93,7 @@ async function imageBlock(
     block: { type: 'text' as const, text: formatNativeChatFileReference(path) },
     bytes: 0
   }
-  const maxBytes = Math.min(remainingBytes, ACP_PROMPT_PER_IMAGE_MAX_BYTES)
+  const maxBytes = Math.min(remainingBytes, ACP_PROMPT_PER_ATTACHMENT_MAX_BYTES)
   if (!mimeType || maxBytes <= 0) {
     return fallback
   }
@@ -119,9 +121,11 @@ async function imageBlock(
   return { block: { type: 'image', mimeType, data: data.toString('base64') }, bytes: data.length }
 }
 
+/** `mentionRoot` links each `@path` there, for agents that read only linked files. */
 export async function acpPromptBlocks(
   body: AgentJournalMessageItem,
-  acceptsImages: boolean
+  acceptsImages: boolean,
+  mentionRoot?: string
 ): Promise<ContentBlock[]> {
   // Reserve later text and file references before allocating image capacity.
   const blocks: ContentBlock[] = body.blocks.map((block) => {
@@ -131,6 +135,12 @@ export async function acpPromptBlocks(
     const path = block.type === 'image-ref' ? hostImagePath(block) : null
     return { type: 'text', text: path ? formatNativeChatFileReference(path) : '' }
   })
+  if (mentionRoot !== undefined) {
+    const texts = body.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : []))
+    blocks.push(
+      ...(await acpFileMentionLinks(texts, mentionRoot, ACP_PROMPT_PER_ATTACHMENT_MAX_BYTES))
+    )
+  }
   const blockBytes = (block: ContentBlock): number => Buffer.byteLength(JSON.stringify(block))
   let encodedBytes =
     2 + Math.max(0, blocks.length - 1) + blocks.reduce((n, b) => n + blockBytes(b), 0)
@@ -182,11 +192,47 @@ export async function acpPromptBlocks(
   return blocks
 }
 
+function withEscapedContext(
+  body: AgentJournalMessageItem,
+  context: AgentSessionPrependedContext | undefined,
+  escape: ((text: string) => string) | undefined
+): AgentJournalMessageItem {
+  if (!context || !escape) {
+    return body
+  }
+  if ('blocks' in context) {
+    const blocks = body.blocks.map((block, index) =>
+      index < context.blocks && block.type === 'text'
+        ? { ...block, text: escape(block.text) }
+        : block
+    )
+    return { ...body, blocks }
+  }
+  const [merged, ...rest] = body.blocks
+  if (merged?.type !== 'text') {
+    return body
+  }
+  const text =
+    escape(merged.text.slice(0, context.textChars)) + merged.text.slice(context.textChars)
+  return { ...body, blocks: [{ ...merged, text }, ...rest] }
+}
+
+/** Ends each text block that another follows: Orca's leading context blocks with a paragraph
+ *  break, as one merged block has it, and the rest with the line break the journal joins them by. */
+function separatedTextBlocks(blocks: ContentBlock[], contextBlocks: number): ContentBlock[] {
+  const lastText = blocks.findLastIndex((block) => block.type === 'text')
+  return blocks.map((block, index) =>
+    block.type === 'text' && index < lastText
+      ? { ...block, text: `${block.text}${index < contextBlocks ? '\n\n' : '\n'}` }
+      : block
+  )
+}
+
 function isWithheldCommand(body: AgentJournalMessageItem, withheld: readonly string[]): boolean {
   const [block, ...rest] = body.blocks
   const text = block?.type === 'text' && rest.length === 0 ? block.text.trim() : ''
-  // Arguments do not make a withheld command safe, e.g. `/allow-all on`.
-  return text.startsWith('/') && withheld.includes(text.slice(1).split(/\s/, 1)[0])
+  // Neither arguments nor case make a withheld command safe, e.g. `/allow-all on`, `/CLEAR`.
+  return text.startsWith('/') && withheld.includes(text.slice(1).split(/\s/, 1)[0].toLowerCase())
 }
 
 export async function acpDispatchPrompt(
@@ -194,7 +240,9 @@ export async function acpDispatchPrompt(
   session: {
     spec: Pick<AcpLaunchSpec, 'agent' | 'dialect'>
     connection: Pick<AcpStructuredConnection, 'initialize'>
-  }
+    cwd: string
+  },
+  prependedContext?: AgentSessionPrependedContext
 ): Promise<ContentBlock[] | AgentJournalDispatchRejection> {
   if (isWithheldCommand(body, session.spec.dialect.withheldCommands ?? [])) {
     return agentSessionFailureWords(agentSessionFailureFact('commandUnavailable'), {
@@ -203,7 +251,17 @@ export async function acpDispatchPrompt(
     })
   }
   try {
-    return await acpPromptBlocks(body, await acpSessionAcceptsImages(session))
+    const blocks = await acpPromptBlocks(
+      withEscapedContext(body, prependedContext, session.spec.dialect.escapeContextCommands),
+      await acpSessionAcceptsImages(session),
+      session.spec.dialect.linksFileMentions ? session.cwd : undefined
+    )
+    return session.spec.dialect.gluesTextBlocks
+      ? separatedTextBlocks(
+          blocks,
+          prependedContext && 'blocks' in prependedContext ? prependedContext.blocks : 0
+        )
+      : blocks
   } catch (error) {
     if (error instanceof AcpPromptContentError) {
       return agentSessionFailureWords(error.failure, {

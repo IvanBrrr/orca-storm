@@ -1,5 +1,5 @@
-import { test, expect } from './helpers/orca-app'
-import { waitForSessionReady } from './helpers/store'
+import { test, expect } from '../layout-owner-e2e/helpers/orca-app'
+import { waitForSessionReady } from '../layout-owner-e2e/helpers/store'
 import type { Page } from '@stablyai/playwright-test'
 
 /**

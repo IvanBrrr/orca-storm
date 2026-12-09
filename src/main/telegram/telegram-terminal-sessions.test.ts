@@ -4,11 +4,11 @@ import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type {
   RuntimeTerminalListResult,
   RuntimeTerminalSummary
-} from '../../shared/runtime-terminal-contracts'
+} from '../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { AgentStatusIpcPayload } from '../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { TelegramTerminalSessions } from './telegram-terminal-sessions'
 import { telegramTerminalSessionId } from './telegram-terminal-projection'
-import { createAgentPromptSubmissionRuntime } from '../runtime/terminal/input/agent-prompt-submission-runtime-test-fixture'
+import { createAgentPromptSubmissionRuntime } from './telegram-terminal-runtime.test-fixture'
 import { RpcDispatcher } from '../runtime/rpc/dispatcher'
 import { TERMINAL_SEND_METHODS } from '../runtime/rpc/methods/terminal/terminal-send-method'
 
@@ -122,7 +122,10 @@ it('lists terminal agents with hook replies, excludes shells/orphans, and keeps 
         terminal({ handle: 'orphan', orphaned: true })
       ])
     )
-  vi.spyOn(runtime.orchestrationSenderNames, 'nameOf').mockReturnValue('Saved session title')
+  vi.spyOn(runtime.orchestrationSenderNames, 'snapshotOf').mockReturnValue({
+    name: 'Saved session title',
+    agent: 'codex'
+  })
   const port = new TelegramTerminalSessions(runtime)
   const sessions = await port.list()
   expect(sessions).toHaveLength(1)

@@ -1,8 +1,8 @@
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionQuestionAnswer } from '../../shared/agent-session/agent-session-question-answer'
+import type { AgentSessionQuestionAnswer } from '../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import type { AgentSessionStatusSummary } from '../../shared/agent-session/agent-session-wire'
 import type { z } from 'zod'
-import type { SendBodyStructure } from '../../shared/rpc-contract/structured-agent-session-message-params'
+import type { SendBodyStructure } from '../../shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
 
 export type TelegramUserMessage = z.infer<typeof SendBodyStructure>
 

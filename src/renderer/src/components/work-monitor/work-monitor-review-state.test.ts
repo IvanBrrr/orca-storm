@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Repo } from '../../../../shared/repo-types'
+import type { Repo } from '../../../../shared/repository/repo-types'
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import { buildMonitorRows } from './work-monitor-model'
 import { loadMonitorReviewState } from './work-monitor-review-state'

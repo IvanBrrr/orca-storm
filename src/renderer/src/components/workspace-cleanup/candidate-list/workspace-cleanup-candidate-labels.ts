@@ -2,7 +2,7 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import type { WorkspaceCleanupBlocker } from '../../../../../shared/workspace-cleanup/workspace-cleanup'
 import type { WorkspaceCleanupGitState } from '../../../../../shared/workspace-cleanup/workspace-cleanup-filter-model'
-import type { WorktreeAtRiskLocalFiles } from '../../../../../shared/worktree/at-risk-local-files'
+import type { WorktreeAtRiskLocalFiles } from '../../../../../shared/worktree/removal/at-risk-local-files'
 import { formatAtRiskLocalFileNames } from '@/lib/workspace/display/at-risk-local-files-label'
 
 type ContextDetailKind = 'terminal' | 'editor' | 'browser' | 'diff' | 'agent'
@@ -50,6 +50,26 @@ export function getWorkspaceCleanupBlockerLabel(blocker: WorkspaceCleanupBlocker
       return translate(
         'auto.components.workspace.cleanup.candidateRow.liveAgentBlocker',
         'Active agent'
+      )
+    case 'bot-work-active':
+      return translate(
+        'components.workspace.cleanup.candidateRow.botWorkActiveBlocker',
+        'Bot work active'
+      )
+    case 'bot-workspace-shared':
+      return translate(
+        'components.workspace.cleanup.candidateRow.botWorkspaceSharedBlocker',
+        'Needed by a bot'
+      )
+    case 'bot-storage-unverified':
+      return translate(
+        'components.workspace.cleanup.candidateRow.botStorageUnverifiedBlocker',
+        'Bot state unverified'
+      )
+    case 'open-pr':
+      return translate(
+        'components.workspace.cleanup.candidateRow.openPrBlocker',
+        'Open pull request'
       )
     case 'ssh-disconnected':
       return translate(

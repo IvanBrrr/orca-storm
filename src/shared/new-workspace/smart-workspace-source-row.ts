@@ -1,5 +1,5 @@
 import type { GitHubWorkItem } from '../github/work-items/work-item-types'
-import type { GitLabWorkItem } from '../gitlab-types'
+import type { GitLabWorkItem } from '../gitlab/gitlab-types'
 import type { PlaneWorkItem } from '../plane-types'
 import type { TaskSourceContext } from '../work-items/task-source-context'
 import type { JiraIssue } from '../jira/jira-types'

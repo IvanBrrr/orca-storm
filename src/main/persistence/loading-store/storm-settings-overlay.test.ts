@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { profileStateDatabaseFile } from '../../../shared/profile-state-storage-paths'
+import { profileStateDatabaseFile } from '../../../shared/orca-profiles/profile-state-storage-paths'
 
 vi.mock('electron', () => ({
   app: {

@@ -1,11 +1,11 @@
-import type { Repo } from '../../../../shared/repo-types'
+import type { Repo } from '../../../../shared/repository/repo-types'
 import type { GitHubWorkItem } from '../../../../shared/github/work-items/work-item-types'
 import type {
   PlaneConnectionStatus,
   PlaneProject,
   PlaneWorkItem
 } from '../../../../shared/plane-types'
-import { mapSettledWithConcurrency } from '../../../../shared/map-with-concurrency'
+import { mapSettledWithConcurrency } from '../../../../shared/concurrency/map-with-concurrency'
 import { getTaskPageRepoSourceContext } from '../task-page/task-page-source-context'
 import {
   planeListProjects,

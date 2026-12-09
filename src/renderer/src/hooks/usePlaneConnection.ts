@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
-import type { GlobalSettings } from '../../../shared/global-settings-types'
+import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { PlaneConnectionStatus } from '../../../shared/plane-types'
 import { planeStatus } from '@/runtime/runtime-plane-client'
 import { useAppStore } from '@/store'

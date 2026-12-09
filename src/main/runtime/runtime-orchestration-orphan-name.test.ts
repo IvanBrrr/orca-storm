@@ -16,11 +16,12 @@ it('keeps the saved conversation name when a live PTY loses its UI surface', () 
         'folder:project': [{ id: 'saved-tab', title: 'Codex', customTitle: 'VPN isolation' }]
       }
     }),
-    getGeneratedTitlesEnabled: () => true,
+    getStore: () => ({ getSettings: () => ({ tabAutoGenerateTitle: true }), getBots: () => [] }),
     getAgentStatusSnapshotForPane: () => [],
     getTrackedTitle: () => null
   })
   expect(
-    names.nameOf({ address: 'term-live', terminalHandle: 'term-live', orcaSessionId: null })
+    names.snapshotOf({ address: 'term-live', terminalHandle: 'term-live', orcaSessionId: null })
+      .name
   ).toBe('VPN isolation')
 })

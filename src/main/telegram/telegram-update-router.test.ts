@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { parseAgentSessionOperationTimestamp } from '../../shared/agent-session/agent-session-host-authority'
+import { parseAgentSessionOperationTimestamp } from '../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import { routeTelegramUpdate } from './telegram-update-router'
 import {
   telegramTestCallback,

@@ -1,7 +1,8 @@
+import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { createHash } from 'node:crypto'
 import { deriveGeneratedTabTitle } from '../../shared/agent-status/presentation/agent-tab-title'
 import { formatAgentTypeLabel } from '../../shared/agent-status/presentation/agent-type-label'
-import { computeAgentSessionPayloadFingerprint } from '../../shared/agent-session/lifecycle/agent-session-mutation-envelope'
+import { computeAgentSessionPayloadFingerprint } from '../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
 import type {
   AgentSessionMutationEnvelope,
   AgentSessionMutationResult
@@ -13,7 +14,7 @@ import {
 } from '../runtime/rpc/methods/structured-sessions/creation/structured-agent-session-create'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { getAgentSessionAttachmentStore } from '../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
-import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import { readTelegramOutputFiles } from './telegram-output-files'
 import type {
   TelegramUserMessage,
@@ -134,7 +135,8 @@ export class TelegramOrcaSessions implements TelegramSessionPort {
       runtime: this.runtime,
       caller,
       prepared,
-      activate: false
+      activate: false,
+      person: 'owner'
     })
     unwrapTelegramSessionMutation(result)
     return sessionId
@@ -160,21 +162,30 @@ export class TelegramOrcaSessions implements TelegramSessionPort {
     if (sessionId.startsWith('terminal:')) {
       return undefined
     }
-    return (await (await this.host()).journalSnapshot(sessionId)).items.find(
-      (item) => item.itemId === itemId
-    )
+    return (await (await this.host()).journalReads(sessionId))
+      .item(itemId)
+      .then((item) => item ?? undefined)
   }
   async pendingPrompts(sessionId: string) {
     if (sessionId.startsWith('terminal:')) {
       return []
     }
-    const snapshot = await (await this.host()).journalSnapshot(sessionId)
-    return snapshot.items.filter(
-      (item) =>
-        (item.body.kind === 'approval' || item.body.kind === 'question') &&
-        item.body.resolution.state === 'pending'
+    const pending: AgentJournalRenderItem[] = []
+    const reads = await (await this.host()).journalReads(sessionId)
+    await reads.visitItems(
+      { kinds: ['approval', 'question'] },
+      (_id, _seq, body, _attribution, item) => {
+        if (
+          (body.kind === 'approval' || body.kind === 'question') &&
+          body.resolution.state === 'pending'
+        ) {
+          pending.push(item)
+        }
+      }
     )
+    return pending
   }
+
   async hasPendingMessages(sessionId: string): Promise<boolean> {
     if (sessionId.startsWith('terminal:')) {
       return false

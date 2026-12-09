@@ -8,7 +8,7 @@ import {
   planeStatus,
   planeCancelSearchWorkItems
 } from '@/runtime/runtime-plane-client'
-import type { RepoOption } from './smart-workspace-name-field-model'
+import type { RepoOption } from './name-field/smart-workspace-name-field-model'
 
 vi.mock('@/runtime/runtime-plane-client', () => ({
   planeStatus: vi.fn(),

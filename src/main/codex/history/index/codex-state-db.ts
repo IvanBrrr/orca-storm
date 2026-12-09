@@ -1,6 +1,11 @@
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import SyncDatabase from '../../../sqlite/sync-database'
+import { parseWslUncPath, toWindowsWslPath } from '../../../../shared/file-access/wsl-paths'
+import { readAgentStateFileSync } from '../../configuration/agent-state-file-reader'
+import { readCodexConfiguredSqliteHome } from '../../configuration/toml/config-toml-shared-sqlite-home'
+
+// Synchronous by design: only the foreign SQLite reader worker calls in (codex-state-db-off-main).
 
 const STATE_DB_FILE_PATTERN = /^state_(\d+)\.sqlite$/
 
@@ -11,7 +16,7 @@ export type CodexStateDbBackfillStatus =
   | { kind: 'not-tracked'; stateDbPath: string }
   | { kind: 'unreadable'; stateDbPath: string; error: string }
 
-export function findNewestCodexStateDbPath(codexHomePath: string): string | null {
+function findNewestCodexStateDbPath(codexHomePath: string): string | null {
   let entries: string[]
   try {
     entries = readdirSync(codexHomePath)
@@ -32,8 +37,33 @@ export function findNewestCodexStateDbPath(codexHomePath: string): string | null
   return newest ? join(codexHomePath, newest.name) : null
 }
 
-export function readCodexStateDbBackfillStatus(codexHomePath: string): CodexStateDbBackfillStatus {
-  const stateDbPath = findNewestCodexStateDbPath(codexHomePath)
+// Codex's own order: the home's config, then CODEX_SQLITE_HOME, then the home itself. A shared
+// account home keeps its databases in the history store.
+function resolveCodexSqliteHome(codexHomePath: string, sqliteHomeEnv: string | null): string {
+  let config = ''
+  try {
+    config = readAgentStateFileSync(join(codexHomePath, 'config.toml'))
+  } catch {
+    // No readable config: Codex uses its defaults too.
+  }
+  const configured = readCodexConfiguredSqliteHome(config) ?? sqliteHomeEnv?.trim()
+  if (!configured) {
+    return codexHomePath
+  }
+  const wslHome = parseWslUncPath(codexHomePath)
+  return wslHome && configured.startsWith('/')
+    ? toWindowsWslPath(configured, wslHome.distro)
+    : configured
+}
+
+// No default: the worker's env is a spawn-time copy, so main's live value is always passed in.
+export function readCodexStateDbBackfillStatus(
+  codexHomePath: string,
+  sqliteHomeEnv: string | null
+): CodexStateDbBackfillStatus {
+  const stateDbPath = findNewestCodexStateDbPath(
+    resolveCodexSqliteHome(codexHomePath, sqliteHomeEnv)
+  )
   if (!stateDbPath) {
     return { kind: 'missing' }
   }
@@ -70,35 +100,7 @@ export function readCodexStateDbBackfillStatus(codexHomePath: string): CodexStat
   }
 }
 
-/** Null means the database is absent or unreadable. */
-export function readIndexedCodexThreadIds(codexHomePath: string): Set<string> | null {
-  const stateDbPath = findNewestCodexStateDbPath(codexHomePath)
-  if (!stateDbPath) {
-    return null
-  }
-  let db: SyncDatabase | null = null
-  try {
-    db = new SyncDatabase(stateDbPath, { readonly: true, fileMustExist: true })
-    const ids = new Set<string>()
-    for (const row of db.prepare('SELECT id FROM threads').all()) {
-      if (typeof row.id === 'string') {
-        ids.add(row.id.toLowerCase())
-      }
-    }
-    return ids
-  } catch (error) {
-    console.warn('[codex-state-db] Failed to read indexed Codex threads:', error)
-    return null
-  } finally {
-    try {
-      db?.close()
-    } catch {
-      // A close failure cannot change the read-only result already collected.
-    }
-  }
-}
-
-export function countCodexSessionFilesUpTo(sessionsRoot: string, limit: number): number {
+function countCodexSessionFilesUpTo(sessionsRoot: string, limit: number): number {
   let count = 0
   const pendingDirectories = [sessionsRoot]
   while (pendingDirectories.length > 0 && count < limit) {
@@ -126,14 +128,14 @@ export function countCodexSessionFilesUpTo(sessionsRoot: string, limit: number):
   return count
 }
 
-export const BACKFILL_PENDING_MIN_SESSION_FILES = 100
+const BACKFILL_PENDING_MIN_SESSION_FILES = 100
 
 export type CodexStateDbBackfillPendingState = 'pending' | 'not-pending' | 'unreadable'
 
-export function readCodexStateDbBackfillPendingState(
-  codexHomePath: string
+export function codexStateDbBackfillPendingStateFromStatus(
+  codexHomePath: string,
+  status: CodexStateDbBackfillStatus
 ): CodexStateDbBackfillPendingState {
-  const status = readCodexStateDbBackfillStatus(codexHomePath)
   if (status.kind === 'incomplete') {
     return 'pending'
   }
@@ -149,8 +151,4 @@ export function readCodexStateDbBackfillPendingState(
   ) >= BACKFILL_PENDING_MIN_SESSION_FILES
     ? 'pending'
     : 'not-pending'
-}
-
-export function isCodexStateDbBackfillPending(codexHomePath: string): boolean {
-  return readCodexStateDbBackfillPendingState(codexHomePath) === 'pending'
 }

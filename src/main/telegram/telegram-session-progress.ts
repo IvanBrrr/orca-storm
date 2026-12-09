@@ -1,6 +1,6 @@
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { isRootAgentJournalItem } from '../../shared/agent-session/journal/agent-session-journal-producer'
-import { formatWorkerTranscriptMessage } from '../../shared/worker-transcript-text'
+import { formatWorkerTranscriptMessage } from '../../shared/native-chat/transcript/worker-transcript-text'
 import { boundStructuredJournalTail } from '../runtime/orchestration/workers/archives/structured-worker-journal-archive'
 import { TelegramApiError } from './telegram-bot-client'
 import type { TelegramSessionContext } from './telegram-session-context'

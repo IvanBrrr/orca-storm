@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { translate } from '@/i18n/i18n'
-import type { Repo } from '../../../../shared/repo-types'
+import type { Repo } from '../../../../shared/repository/repo-types'
 import type { Worktree, WorkspaceAttachment } from '../../../../shared/worktree/types'
 import { getWorkspaceLinkedItemRows } from './workspace-card/review/workspace-hover-attachments'
 import {

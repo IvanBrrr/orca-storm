@@ -1,10 +1,9 @@
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { isPlaneJsonRecord } from '../../shared/plane-json-record'
 import {
   CredentialDecryptionError,
-  credentialFileHasContent,
   readStoredCredentialToken,
   writeEncryptedCredential
 } from '../credentials/integration-credential-file'
@@ -51,7 +50,14 @@ function emptyWorkspaceFile(): PlaneWorkspaceFile {
 }
 
 export function hasStoredToken(workspaceId: string): boolean {
-  return cachedTokens.has(workspaceId) || credentialFileHasContent(getTokenPath(workspaceId))
+  if (cachedTokens.has(workspaceId)) {
+    return true
+  }
+  try {
+    return statSync(getTokenPath(workspaceId)).size > 0
+  } catch {
+    return false
+  }
 }
 
 function normalizeWorkspace(input: unknown): PlaneWorkspace | null {
@@ -167,10 +173,10 @@ export function readToken(workspaceId: string): string | null {
   }
 }
 
-export function saveToken(workspaceId: string, apiToken: string): void {
+export async function saveToken(workspaceId: string, apiToken: string): Promise<void> {
   ensureDir(getOrcaDir())
   ensureDir(getTokenDir())
-  writeEncryptedCredential('Plane', getTokenPath(workspaceId), apiToken)
+  await writeEncryptedCredential('Plane', getTokenPath(workspaceId), apiToken)
   cachedTokens.set(workspaceId, apiToken)
   credentialErrors.delete(workspaceId)
 }

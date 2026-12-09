@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { createUuidV4 as createBrowserUuid } from '../../../../shared/uuid-v4'
+import { createNonSecureContextUuid as createBrowserUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import {
   planeGetWorkItem,
   planeSearchWorkItems,
@@ -13,7 +13,7 @@ import {
   isSmartWorkspaceSourceQueryWithinLimit,
   type SmartWorkspaceSourceRow
 } from '../../../../shared/new-workspace/smart-workspace-source-results'
-import type { RepoOption } from './smart-workspace-name-field-model'
+import type { RepoOption } from './name-field/smart-workspace-name-field-model'
 
 type PlaneRow = Extract<SmartWorkspaceSourceRow, { kind: 'plane' }>
 

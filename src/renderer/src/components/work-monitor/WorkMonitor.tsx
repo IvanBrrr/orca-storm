@@ -19,13 +19,13 @@ import { useAppStore } from '@/store'
 import {
   getProjectProviderIdentity,
   isProjectRemoteIdentityPending
-} from '../../../../shared/project-host-setup-projection'
+} from '../../../../shared/project/host-setup/project-host-setup-projection'
 import {
   getTaskEligibleRepos,
   getDefaultTaskRepoSelection,
   getTaskProjectPickerGroups,
   normalizeTaskRepoSelection
-} from '../task-page/task-page-default-repo-selection'
+} from '../../../../shared/work-items/task-repo-selection'
 import { useWorkMonitorData } from './use-work-monitor-data'
 import { useWorkMonitorAccounts } from './use-work-monitor-accounts'
 import { WorkMonitorAccountPicker } from './WorkMonitorAccountPicker'

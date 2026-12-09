@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { setSecretStore } from '../../shared/secret-store'
+import { setSecretStore } from '../../shared/secure-storage/secret-store'
 import { TelegramIntegrationState } from './telegram-integration-state'
 import { TelegramSessionContext } from './telegram-session-context'
 import { telegramTestFixture } from './telegram-test-fixture'

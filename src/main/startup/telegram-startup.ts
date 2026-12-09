@@ -12,8 +12,8 @@ import { transcribeTelegramVoice } from '../telegram/telegram-voice-transcriptio
 let service: TelegramIntegrationService | null = null
 let ready: Promise<void> = Promise.resolve()
 
-export function startTelegramIntegration(runtime: OrcaRuntimeService): void {
-  if (service) {
+export function startTelegramIntegration(runtime: OrcaRuntimeService | null): void {
+  if (!runtime || service) {
     return
   }
   const integration = new TelegramIntegrationService(

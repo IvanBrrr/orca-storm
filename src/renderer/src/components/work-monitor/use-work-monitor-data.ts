@@ -1,6 +1,6 @@
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { Repo } from '../../../../shared/repo-types'
+import type { Repo } from '../../../../shared/repository/repo-types'
 import type { PlaneConnectionStatus } from '../../../../shared/plane-types'
 import { useAppStore } from '@/store'
 import { buildSelectedReposKey } from '../task-page/task-page-work-item-pagination'

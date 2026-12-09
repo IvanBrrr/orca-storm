@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { createAgentPromptSubmissionRuntime } from '../runtime/terminal/input/agent-prompt-submission-runtime-test-fixture'
+import { createAgentPromptSubmissionRuntime } from './telegram-terminal-runtime.test-fixture'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { TelegramTerminalSessions } from './telegram-terminal-sessions'
 import { telegramTerminalSessionId } from './telegram-terminal-projection'

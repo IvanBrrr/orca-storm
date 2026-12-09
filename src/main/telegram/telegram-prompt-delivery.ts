@@ -1,6 +1,6 @@
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
-import { isNewerApprovalSubject } from '../../shared/agent-session/agent-session-approval-subject'
-import { agentSessionPromptQuestions } from '../../shared/agent-session/agent-session-question-answer'
+import { isNewerApprovalSubject } from '../../shared/agent-session/requests/prompts/agent-session-approval-subject'
+import { agentSessionPromptQuestions } from '../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import type { TelegramAction } from './telegram-integration-state'
 import type { TelegramSessionContext } from './telegram-session-context'
 

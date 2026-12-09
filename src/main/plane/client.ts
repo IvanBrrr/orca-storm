@@ -116,7 +116,7 @@ export async function connect(
       slug: workspaceSlug,
       ...(args.appUrl ? { appUrl: args.appUrl } : {})
     })
-    saveToken(workspace.id, apiToken)
+    await saveToken(workspace.id, apiToken)
     const file = getWorkspaceFile()
     writeWorkspaceFile({
       version: 1,

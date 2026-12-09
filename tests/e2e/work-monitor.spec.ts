@@ -1,4 +1,4 @@
-import { test, expect } from './helpers/orca-app'
+import { test, expect } from '../layout-owner-e2e/helpers/orca-app'
 import type { GitHubWorkItem } from '../../src/shared/github/work-items/work-item-types'
 import type { PlaneWorkItem } from '../../src/shared/plane-types'
 

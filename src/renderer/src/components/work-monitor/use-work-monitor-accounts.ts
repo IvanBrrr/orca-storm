@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { Repo } from '../../../../shared/repo-types'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host'
+import type { Repo } from '../../../../shared/repository/repo-types'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { monitorAccountScopes } from './work-monitor-account-scopes'
 import type { MonitorIdentity } from './work-monitor-model'
 
