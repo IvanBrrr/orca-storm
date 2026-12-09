@@ -1,9 +1,10 @@
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { BrowserWindow } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 
-const Audio = z.object({ chunks: z.array(z.string().max(220_000)).max(61) })
+const Audio = lazyZodSchema(() => z.object({ chunks: z.array(z.string().max(220_000)).max(61) }))
 
 export async function transcribeTelegramVoice(
   runtime: OrcaRuntimeService,

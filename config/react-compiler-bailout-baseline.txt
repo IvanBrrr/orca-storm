@@ -419,7 +419,7 @@
 1 src/renderer/src/components/sidebar/worktree-list/listing/use-sleeping-sweep-retention.ts
 1 src/renderer/src/components/sidebar/worktree-list/listing/use-sort-order.ts
 1 src/renderer/src/components/sidebar/worktree-list/viewport/use-group-toggle.ts
-4 src/renderer/src/components/sidebar/worktree-list/viewport/use-row-measurement.ts
+3 src/renderer/src/components/sidebar/worktree-list/viewport/use-row-measurement.ts
 1 src/renderer/src/components/sidebar/worktree-list/viewport/use-scroll-to-top.ts
 1 src/renderer/src/components/sidebar/worktree-list/viewport/use-virtualizer.ts
 1 src/renderer/src/components/skills/SkillsPage.tsx
@@ -494,7 +494,6 @@
 3 src/renderer/src/components/task-page/linear/use-task-page-linear-context-actions.ts
 1 src/renderer/src/components/task-page/linear/use-task-page-linear-context-state.ts
 1 src/renderer/src/components/task-page/linear/use-task-page-linear-view-state.ts
-10 src/renderer/src/components/task-page/use-task-page-composer-actions.ts
 3 src/renderer/src/components/task-page/use-task-page-detail-routing.ts
 1 src/renderer/src/components/task-page/use-task-page-global-effects.ts
 8 src/renderer/src/components/task-page/use-task-page-provider-metadata.ts

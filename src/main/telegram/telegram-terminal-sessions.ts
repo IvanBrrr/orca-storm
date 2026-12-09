@@ -1,3 +1,4 @@
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
@@ -21,15 +22,17 @@ import {
 import { readTelegramTerminalHistory } from './telegram-terminal-history'
 import { TelegramInputNotDeliveredError } from './telegram-input-refusal'
 
-const SendResult = z.object({
-  send: z.object({
-    accepted: z.boolean(),
-    bytesWritten: z.number().nonnegative().optional(),
-    writeSettlement: z.object({ outcome: z.string() }).optional(),
-    refusedReason: z.enum(['no-agent', 'permission']).optional(),
-    prompt: z.object({ stages: z.array(z.string()), observation: z.string() }).optional()
+const SendResult = lazyZodSchema(() =>
+  z.object({
+    send: z.object({
+      accepted: z.boolean(),
+      bytesWritten: z.number().nonnegative().optional(),
+      writeSettlement: z.object({ outcome: z.string() }).optional(),
+      refusedReason: z.enum(['no-agent', 'permission']).optional(),
+      prompt: z.object({ stages: z.array(z.string()), observation: z.string() }).optional()
+    })
   })
-})
+)
 
 type TerminalEntry = {
   terminal: RuntimeTerminalSummary

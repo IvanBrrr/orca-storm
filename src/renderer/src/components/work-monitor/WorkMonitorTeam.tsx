@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { monitorPeople, monitorPRPerson, type MonitorRow } from './work-monitor-model'
 import { WorkMonitorRows } from './WorkMonitorRows'
 
@@ -11,6 +11,7 @@ export function WorkMonitorTeam({
   rows: MonitorRow[]
   onSelect: (row: MonitorRow) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const [selected, setSelected] = useState<string | null>(null)
   const people = monitorPeople(rows)
   const selectedPerson = people.find((p) => p.id === selected)
@@ -29,25 +30,25 @@ export function WorkMonitorTeam({
       <div className="overflow-x-auto scrollbar-sleek">
         <table className="w-full text-left text-[13px]">
           <caption className="pb-3 text-left text-xs text-muted-foreground">
-            {translate(
+            {t(
               'workMonitor.teamScope',
               'Team overview for the loaded repositories and Plane projects. Other accounts are kept separate across providers.'
             )}
           </caption>
           <thead>
             <tr className="border-b border-border text-xs text-muted-foreground">
-              <th className="px-3 py-2 font-medium">{translate('workMonitor.person', 'Person')}</th>
+              <th className="px-3 py-2 font-medium">{t('workMonitor.person', 'Person')}</th>
               <th className="px-3 py-2 text-right font-medium">
-                {translate('workMonitor.working', 'In progress')}
+                {t('workMonitor.working', 'In progress')}
               </th>
               <th className="px-3 py-2 text-right font-medium">
-                {translate('workMonitor.openPRs', 'Own open PRs')}
+                {t('workMonitor.openPRs', 'Own open PRs')}
               </th>
               <th className="px-3 py-2 text-right font-medium">
-                {translate('workMonitor.reviewQueue', 'Requested reviews')}
+                {t('workMonitor.reviewQueue', 'Requested reviews')}
               </th>
               <th className="px-3 py-2 text-right font-medium">
-                {translate('workMonitor.authorQueue', 'Author actions')}
+                {t('workMonitor.authorQueue', 'Author actions')}
               </th>
             </tr>
           </thead>
@@ -84,8 +85,8 @@ export function WorkMonitorTeam({
                     </Button>
                     <span className="ml-2 text-xs text-muted-foreground">
                       {person.id.startsWith('github:')
-                        ? (person.host ?? translate('workMonitor.githubLabel', 'GitHub'))
-                        : translate('workMonitor.planeLabel', 'Plane')}
+                        ? (person.host ?? t('workMonitor.githubLabel', 'GitHub'))
+                        : t('workMonitor.planeLabel', 'Plane')}
                     </span>
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">{countLane('working')}</td>
@@ -99,7 +100,7 @@ export function WorkMonitorTeam({
         </table>
       </div>
       <p className="text-xs text-muted-foreground">
-        {translate(
+        {t(
           'workMonitor.reviewBottlenecks',
           '{{reviews}} PRs with unconfirmed review routing · {{changes}} tasks need author actions',
           { reviews: reviewRoutingUnknown, changes: needsChanges.length }
@@ -108,7 +109,7 @@ export function WorkMonitorTeam({
       {unclear.length ? (
         <section>
           <h3 className="mb-2 text-sm font-medium">
-            {translate('workMonitor.unknown', 'Next turn unclear')}
+            {t('workMonitor.unknown', 'Next turn unclear')}
           </h3>
           <WorkMonitorRows rows={unclear} onSelect={onSelect} />
         </section>

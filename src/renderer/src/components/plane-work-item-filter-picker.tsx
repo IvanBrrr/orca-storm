@@ -9,7 +9,7 @@ import {
   CommandList
 } from '@/components/ui/command'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 
 export function PlaneWorkItemFilterPicker({
   label,
@@ -24,6 +24,7 @@ export function PlaneWorkItemFilterPicker({
   selected: string[]
   onChange: (ids: string[]) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   return (
@@ -45,9 +46,7 @@ export function PlaneWorkItemFilterPicker({
         <Command shouldFilter={false}>
           <CommandInput placeholder={label} value={search} onValueChange={setSearch} />
           <CommandList>
-            <CommandEmpty>
-              {translate('workMonitor.noFilterOptions', 'No options found')}
-            </CommandEmpty>
+            <CommandEmpty>{t('workMonitor.noFilterOptions', 'No options found')}</CommandEmpty>
             <CommandItem value="all" onSelect={() => onChange([])}>
               <Check className={selected.length ? 'size-3.5 opacity-0' : 'size-3.5'} />
               {allLabel}

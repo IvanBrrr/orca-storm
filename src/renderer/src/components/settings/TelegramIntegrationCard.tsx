@@ -1,10 +1,11 @@
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { useState } from 'react'
 import { ExternalLink, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import {
   IntegrationCardDetails,
   IntegrationCardShell
@@ -12,6 +13,7 @@ import {
 import { useTelegramIntegration } from './use-telegram-integration'
 
 export function TelegramIntegrationCard(): React.JSX.Element {
+  const t = useTranslate()
   const { status, busy, error, perform } = useTelegramIntegration()
   const [token, setToken] = useState('')
   const connect = async () => {
@@ -22,22 +24,22 @@ export function TelegramIntegrationCard(): React.JSX.Element {
   const pair = async () => {
     const next = await perform(() => window.api.telegram.pair())
     if (next?.pairingUrl) {
-      await window.api.shell.openUrl(next.pairingUrl)
+      openAppHttpLink(next.pairingUrl, { destination: 'system' })
     }
   }
   const statusLabel = !status
-    ? translate('telegram.loading', 'Loading…')
+    ? t('telegram.loading', 'Loading…')
     : status.connected && status.ownerId
-      ? translate('telegram.connected', 'Connected')
+      ? t('telegram.connected', 'Connected')
       : status.configured
-        ? translate('telegram.setupRequired', 'Setup required')
-        : translate('telegram.notConnected', 'Not connected')
+        ? t('telegram.setupRequired', 'Setup required')
+        : t('telegram.notConnected', 'Not connected')
 
   return (
     <IntegrationCardShell
       icon={<Send className="size-5" />}
       name="Telegram"
-      description={translate(
+      description={t(
         'telegram.description',
         'Continue Storca sessions from your personal bot. Each session has its own topic.'
       )}
@@ -47,7 +49,7 @@ export function TelegramIntegrationCard(): React.JSX.Element {
     >
       <IntegrationCardDetails>
         <p className="text-xs text-muted-foreground">
-          {translate(
+          {t(
             'telegram.setupHelp',
             'Create a bot in BotFather and enable Threaded Mode. Keep Storca running to exchange messages, files, and voice notes.'
           )}
@@ -55,10 +57,10 @@ export function TelegramIntegrationCard(): React.JSX.Element {
         <Button
           variant="link"
           size="sm"
-          onClick={() => window.api.shell.openUrl('https://t.me/BotFather')}
+          onClick={() => openAppHttpLink('https://t.me/BotFather', { destination: 'system' })}
         >
           <ExternalLink />
-          {translate('telegram.botFather', 'Open BotFather')}
+          {t('telegram.botFather', 'Open BotFather')}
         </Button>
         <form
           className="space-y-3"
@@ -68,7 +70,7 @@ export function TelegramIntegrationCard(): React.JSX.Element {
           }}
         >
           <div className="space-y-1.5">
-            <Label htmlFor="telegram-bot-token">{translate('telegram.token', 'Bot token')}</Label>
+            <Label htmlFor="telegram-bot-token">{t('telegram.token', 'Bot token')}</Label>
             <Input
               id="telegram-bot-token"
               type="password"
@@ -78,15 +80,13 @@ export function TelegramIntegrationCard(): React.JSX.Element {
               onChange={(event) => setToken(event.target.value)}
               disabled={busy}
               placeholder={
-                status?.configured ? translate('telegram.tokenSaved', 'Token saved') : '123456789:…'
+                status?.configured ? t('telegram.tokenSaved', 'Token saved') : '123456789:…'
               }
             />
           </div>
           {status?.bot ? (
             <div className="space-y-1.5">
-              <Label htmlFor="telegram-bot-id">
-                {translate('telegram.botId', 'Telegram bot ID')}
-              </Label>
+              <Label htmlFor="telegram-bot-id">{t('telegram.botId', 'Telegram bot ID')}</Label>
               <Input id="telegram-bot-id" readOnly value={String(status.bot.id)} />
               <p className="text-xs text-muted-foreground">@{status.bot.username}</p>
             </div>
@@ -98,8 +98,8 @@ export function TelegramIntegrationCard(): React.JSX.Element {
               disabled={busy || (!token.trim() && !status?.configured)}
             >
               {status?.configured
-                ? translate('telegram.checkBot', 'Save and check bot')
-                : translate('telegram.connectBot', 'Connect bot')}
+                ? t('telegram.checkBot', 'Save and check bot')
+                : t('telegram.connectBot', 'Connect bot')}
             </Button>
             {status?.configured ? (
               <>
@@ -111,8 +111,8 @@ export function TelegramIntegrationCard(): React.JSX.Element {
                   onClick={() => void pair()}
                 >
                   {status.ownerId
-                    ? translate('telegram.relink', 'Link another Telegram account')
-                    : translate('telegram.link', 'Link my Telegram account')}
+                    ? t('telegram.relink', 'Link another Telegram account')
+                    : t('telegram.link', 'Link my Telegram account')}
                 </Button>
                 <Button
                   type="button"
@@ -121,7 +121,7 @@ export function TelegramIntegrationCard(): React.JSX.Element {
                   disabled={busy}
                   onClick={() => void perform(() => window.api.telegram.disconnect())}
                 >
-                  {translate('telegram.disconnect', 'Disconnect bot')}
+                  {t('telegram.disconnect', 'Disconnect bot')}
                 </Button>
               </>
             ) : null}
@@ -131,7 +131,7 @@ export function TelegramIntegrationCard(): React.JSX.Element {
           <>
             <div className="flex items-center justify-between gap-3">
               <Label htmlFor="telegram-notifications">
-                {translate('telegram.notifications', 'Notify me when I am away')}
+                {t('telegram.notifications', 'Notify me when I am away')}
               </Label>
               <Switch
                 id="telegram-notifications"
@@ -143,20 +143,20 @@ export function TelegramIntegrationCard(): React.JSX.Element {
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              {translate(
+              {t(
                 'telegram.awayHelp',
                 'Notifications start when the computer is locked or inactive for 3 minutes. Replies to Telegram messages are always delivered.'
               )}
             </p>
             <p className="text-xs text-muted-foreground">
-              {translate(
+              {t(
                 'telegram.voiceHelp',
                 'Voice notes use the speech model selected in Storca voice settings. Confirm the transcription before sending.'
               )}
             </p>
             {status.ownerId ? (
               <p className="text-xs text-muted-foreground">
-                {translate(
+                {t(
                   'telegram.ownerSummary',
                   'Telegram account: {{ownerId}} · Session topics: {{topicCount}}',
                   { ownerId: status.ownerId, topicCount: status.topicCount }

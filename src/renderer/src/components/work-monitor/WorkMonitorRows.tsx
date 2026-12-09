@@ -1,5 +1,5 @@
 import { formatUiRelativeTimeFromDate } from '@/i18n/relative-time-format'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { monitorReasonLabel } from './work-monitor-copy'
 import type { MonitorRow } from './work-monitor-model'
 
@@ -10,6 +10,7 @@ export function WorkMonitorRows({
   rows: readonly MonitorRow[]
   onSelect: (row: MonitorRow) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   return (
     <div className="divide-y divide-border">
       {rows.map((row) => (
@@ -28,7 +29,7 @@ export function WorkMonitorRows({
           <span className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
             {row.actions.map((action) => (
               <span key={`${action.reason}:${action.person?.id}:${action.prUrl}`}>
-                {action.person?.name ?? translate('workMonitor.unassigned', 'Unassigned')} →{' '}
+                {action.person?.name ?? t('workMonitor.unassigned', 'Unassigned')} →{' '}
                 {monitorReasonLabel(action.reason)}
               </span>
             ))}
@@ -36,12 +37,12 @@ export function WorkMonitorRows({
           <span className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
             {row.prs.map((pr) => (
               <span key={pr.url}>
-                {translate('workMonitor.prNumber', 'PR #{{number}}', { number: pr.number })} ·{' '}
-                {pr.state} · {pr.prRepo ? `${pr.prRepo.owner}/${pr.prRepo.repo}` : pr.author}
+                {t('workMonitor.prNumber', 'PR #{{number}}', { number: pr.number })} · {pr.state} ·{' '}
+                {pr.prRepo ? `${pr.prRepo.owner}/${pr.prRepo.repo}` : pr.author}
               </span>
             ))}
             <span>
-              {translate('workMonitor.updated', 'Updated {{time}}', {
+              {t('workMonitor.updated', 'Updated {{time}}', {
                 time: formatUiRelativeTimeFromDate(row.updatedAt)
               })}
             </span>

@@ -1,3 +1,4 @@
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -6,7 +7,7 @@ import {
   SheetTitle,
   SheetDescription
 } from '@/components/ui/sheet'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { formatUiRelativeTimeFromDate } from '@/i18n/relative-time-format'
 import { useAppStore } from '@/store'
 import { getTaskPageRepoSourceContext } from '../task-page/task-page-source-context'
@@ -21,6 +22,7 @@ export function WorkMonitorDetail({
   row: MonitorRow | null
   onClose: () => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const repos = useAppStore((s) => s.repos)
   const openTaskPage = useAppStore((s) => s.openTaskPage)
   return (
@@ -36,22 +38,19 @@ export function WorkMonitorDetail({
         <SheetHeader>
           <SheetTitle>{row?.title}</SheetTitle>
           <SheetDescription>
-            {translate(
-              'workMonitor.detailDescription',
-              'Provider states and the next required actions.'
-            )}
+            {t('workMonitor.detailDescription', 'Provider states and the next required actions.')}
           </SheetDescription>
         </SheetHeader>
         {row ? (
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pb-5 scrollbar-sleek">
             <section>
               <h3 className="mb-2 text-sm font-medium">
-                {translate('workMonitor.nextActions', 'Next actions')}
+                {t('workMonitor.nextActions', 'Next actions')}
               </h3>
               <ul className="space-y-2 text-[13px]">
                 {row.actions.map((action) => (
                   <li key={`${action.reason}:${action.person?.id}:${action.prUrl}`}>
-                    {action.person?.name ?? translate('workMonitor.unassigned', 'Unassigned')} →{' '}
+                    {action.person?.name ?? t('workMonitor.unassigned', 'Unassigned')} →{' '}
                     {monitorReasonLabel(action.reason)}
                   </li>
                 ))}
@@ -60,19 +59,19 @@ export function WorkMonitorDetail({
             {row.plane ? (
               <section className="space-y-2 border-t border-border pt-4">
                 <h3 className="text-sm font-medium">
-                  {row.plane.key} · {translate('workMonitor.planeLabel', 'Plane')}
+                  {row.plane.key} · {t('workMonitor.planeLabel', 'Plane')}
                 </h3>
                 <p className="text-xs">
                   {row.plane.project.name} · {row.plane.state.name}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {translate('workMonitor.updated', 'Updated {{time}}', {
+                  {t('workMonitor.updated', 'Updated {{time}}', {
                     time: formatUiRelativeTimeFromDate(row.plane.updatedAt)
                   })}
                 </p>
                 {row.prs.length ? (
                   <p className="text-xs text-muted-foreground">
-                    {translate(
+                    {t(
                       'workMonitor.linkEvidence',
                       'Linked by the unique Plane key in the PR title or branch. Other PRs may exist outside the loaded scope.'
                     )}
@@ -83,48 +82,40 @@ export function WorkMonitorDetail({
                   size="sm"
                   onClick={() => {
                     if (row.plane) {
-                      void window.api.shell.openUrl(row.plane.url)
+                      void openAppHttpLink(row.plane.url)
                     }
                   }}
                 >
-                  {translate('workMonitor.openPlane', 'Open in Plane')}
+                  {t('workMonitor.openPlane', 'Open in Plane')}
                 </Button>
               </section>
             ) : null}
             {row.prs.map((pr) => (
               <section key={pr.url} className="space-y-2 border-t border-border pt-4">
                 <h3 className="text-sm font-medium">
-                  {translate('workMonitor.prNumber', 'PR #{{number}}', { number: pr.number })} ·{' '}
-                  {pr.title}
+                  {t('workMonitor.prNumber', 'PR #{{number}}', { number: pr.number })} · {pr.title}
                 </h3>
                 <p className="text-xs">
                   {pr.author} · {pr.state}
                 </p>
                 <dl className="grid grid-cols-2 gap-2 text-xs">
                   <dt className="text-muted-foreground">
-                    {translate('workMonitor.reviewState', 'Review')}
+                    {t('workMonitor.reviewState', 'Review')}
                   </dt>
+                  <dd>{pr.reviewDecision ?? t('workMonitor.unavailable', 'Not available')}</dd>
+                  <dt className="text-muted-foreground">{t('workMonitor.ciLabel', 'CI')}</dt>
                   <dd>
-                    {pr.reviewDecision ?? translate('workMonitor.unavailable', 'Not available')}
+                    {pr.checksSummary?.state ?? t('workMonitor.unavailable', 'Not available')}
                   </dd>
-                  <dt className="text-muted-foreground">
-                    {translate('workMonitor.ciLabel', 'CI')}
-                  </dt>
-                  <dd>
-                    {pr.checksSummary?.state ??
-                      translate('workMonitor.unavailable', 'Not available')}
-                  </dd>
-                  <dt className="text-muted-foreground">
-                    {translate('workMonitor.mergeState', 'Merge')}
-                  </dt>
+                  <dt className="text-muted-foreground">{t('workMonitor.mergeState', 'Merge')}</dt>
                   <dd>
                     {pr.mergeStateStatus ??
                       pr.mergeable ??
-                      translate('workMonitor.unavailable', 'Not available')}
+                      t('workMonitor.unavailable', 'Not available')}
                   </dd>
                 </dl>
                 <p className="text-xs text-muted-foreground">
-                  {translate('workMonitor.updated', 'Updated {{time}}', {
+                  {t('workMonitor.updated', 'Updated {{time}}', {
                     time: formatUiRelativeTimeFromDate(pr.updatedAt)
                   })}
                 </p>
@@ -145,7 +136,7 @@ export function WorkMonitorDetail({
                     })
                   }}
                 >
-                  {translate('workMonitor.openPR', 'Open pull request')}
+                  {t('workMonitor.openPR', 'Open pull request')}
                 </Button>
               </section>
             ))}

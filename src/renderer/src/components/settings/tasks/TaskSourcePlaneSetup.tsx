@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { PlaneConnectDialog } from '@/components/plane-connect-dialog'
 import { Button } from '@/components/ui/button'
 import { TaskSourceShowInTasksStep } from './TaskSourceShowInTasksStep'
@@ -8,6 +8,7 @@ import { getConnectStepState, type ConnectStepProps } from './task-source-setup-
 export function PlaneSetupSteps(
   props: ConnectStepProps & { onConnected: () => void; onOpenIntegrations: () => void }
 ): React.JSX.Element {
+  const t = useTranslate()
   const [dialogOpen, setDialogOpen] = useState(false)
   return (
     <>
@@ -15,8 +16,8 @@ export function PlaneSetupSteps(
         <TaskSourceStepRow
           index={1}
           state={getConnectStepState(props)}
-          title={translate('auto.components.settings.TasksPane.connectPlaneTitle', 'Connect Plane')}
-          description={translate(
+          title={t('auto.components.settings.TasksPane.connectPlaneTitle', 'Connect Plane')}
+          description={t(
             'auto.components.settings.TasksPane.connectPlaneDescription',
             'Add Plane Cloud or a self-hosted workspace with a personal access token.'
           )}
@@ -28,8 +29,8 @@ export function PlaneSetupSteps(
               onClick={props.connected ? props.onOpenIntegrations : () => setDialogOpen(true)}
             >
               {props.connected
-                ? translate('auto.components.settings.TasksPane.managePlane', 'Manage access')
-                : translate('auto.components.settings.TasksPane.addPlane', 'Add Plane access')}
+                ? t('auto.components.settings.TasksPane.managePlane', 'Manage access')
+                : t('auto.components.settings.TasksPane.addPlane', 'Add Plane access')}
             </Button>
           }
         />

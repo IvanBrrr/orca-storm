@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useMountedRef } from '@/hooks/useMountedRef'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { hasRemoteProviderRuntime } from '@/runtime/hosts/observations/provider-runtime-context'
 import { planeConnect } from '@/runtime/runtime-plane-client'
 import { useAppStore } from '@/store'
@@ -28,6 +28,7 @@ type Props = {
 type Deployment = 'cloud' | 'self-hosted'
 
 export function PlaneConnectDialog({ open, onOpenChange, onConnected }: Props): React.JSX.Element {
+  const t = useTranslate()
   const settings = useAppStore((state) => state.settings)
   const mountedRef = useMountedRef()
   const slugId = useId()
@@ -55,11 +56,11 @@ export function PlaneConnectDialog({ open, onOpenChange, onConnected }: Props): 
   const selfHosted = deployment === 'self-hosted'
   const canSubmit = workspaceSlug.trim() && token.trim() && (!selfHosted || baseUrl.trim())
   const storageCopy = hasRemoteProviderRuntime(settings)
-    ? translate(
+    ? t(
         'auto.components.PlaneConnectDialog.remoteStorage',
         'Your token is sent to the selected remote runtime and stored there with runtime-supported encryption.'
       )
-    : translate(
+    : t(
         'auto.components.PlaneConnectDialog.localStorage',
         'Your token is stored locally and encrypted when local runtime storage supports it.'
       )
@@ -70,33 +71,35 @@ export function PlaneConnectDialog({ open, onOpenChange, onConnected }: Props): 
     }
     setConnecting(true)
     setError(null)
-    try {
-      const result = await planeConnect(
-        settings,
-        buildPlaneConnectArgs({ selfHosted, baseUrl, workspaceSlug, apiToken: token })
-      )
-      if (!mountedRef.current) {
-        return
-      }
-      if (!result.ok) {
-        setError(result.error)
-        return
-      }
-      onOpenChange(false)
-      onConnected?.()
-    } catch (cause) {
-      if (mountedRef.current) {
-        setError(
-          cause instanceof Error
-            ? cause.message
-            : translate('auto.components.PlaneConnectDialog.failed', 'Connection failed')
-        )
-      }
-    } finally {
-      if (mountedRef.current) {
-        setConnecting(false)
-      }
-    }
+    await planeConnect(
+      settings,
+      buildPlaneConnectArgs({ selfHosted, baseUrl, workspaceSlug, apiToken: token })
+    )
+      .then((result) => {
+        if (!mountedRef.current) {
+          return
+        }
+        if (!result.ok) {
+          setError(result.error)
+          return
+        }
+        onOpenChange(false)
+        onConnected?.()
+      })
+      .catch((cause) => {
+        if (mountedRef.current) {
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : t('auto.components.PlaneConnectDialog.failed', 'Connection failed')
+          )
+        }
+      })
+      .finally(() => {
+        if (mountedRef.current) {
+          setConnecting(false)
+        }
+      })
   }
 
   return (
@@ -104,10 +107,10 @@ export function PlaneConnectDialog({ open, onOpenChange, onConnected }: Props): 
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {translate('auto.components.PlaneConnectDialog.title', 'Connect Plane')}
+            {t('auto.components.PlaneConnectDialog.title', 'Connect Plane')}
           </DialogTitle>
           <DialogDescription>
-            {translate(
+            {t(
               'auto.components.PlaneConnectDialog.description',
               'Use a personal access token and workspace slug to browse Plane work items.'
             )}
@@ -132,27 +135,24 @@ export function PlaneConnectDialog({ open, onOpenChange, onConnected }: Props): 
               setDeployment(value)
               setError(null)
             }}
-            aria-label={translate(
-              'auto.components.PlaneConnectDialog.deployment',
-              'Plane deployment'
-            )}
+            aria-label={t('auto.components.PlaneConnectDialog.deployment', 'Plane deployment')}
           >
             <ToggleGroupItem value="cloud">
-              {translate('auto.components.PlaneConnectDialog.cloud', 'Plane Cloud')}
+              {t('auto.components.PlaneConnectDialog.cloud', 'Plane Cloud')}
             </ToggleGroupItem>
             <ToggleGroupItem value="self-hosted">
-              {translate('auto.components.PlaneConnectDialog.selfHosted', 'Self-hosted')}
+              {t('auto.components.PlaneConnectDialog.selfHosted', 'Self-hosted')}
             </ToggleGroupItem>
           </ToggleGroup>
           {selfHosted ? (
             <div className="space-y-2">
               <Label htmlFor={baseUrlId}>
-                {translate('auto.components.PlaneConnectDialog.baseUrl', 'Base URL')}
+                {t('auto.components.PlaneConnectDialog.baseUrl', 'Base URL')}
               </Label>
               <Input
                 id={baseUrlId}
                 autoFocus
-                placeholder={translate(
+                placeholder={t(
                   'auto.components.PlaneConnectDialog.baseUrlPlaceholder',
                   'https://plane.example.com'
                 )}
@@ -166,12 +166,12 @@ export function PlaneConnectDialog({ open, onOpenChange, onConnected }: Props): 
           ) : null}
           <div className="space-y-2">
             <Label htmlFor={slugId}>
-              {translate('auto.components.PlaneConnectDialog.workspaceSlug', 'Workspace slug')}
+              {t('auto.components.PlaneConnectDialog.workspaceSlug', 'Workspace slug')}
             </Label>
             <Input
               id={slugId}
               autoFocus={!selfHosted}
-              placeholder={translate('auto.components.PlaneConnectDialog.slugPlaceholder', 'acme')}
+              placeholder={t('auto.components.PlaneConnectDialog.slugPlaceholder', 'acme')}
               value={workspaceSlug}
               onChange={(event) => {
                 setWorkspaceSlug(event.target.value)
@@ -179,7 +179,7 @@ export function PlaneConnectDialog({ open, onOpenChange, onConnected }: Props): 
               }}
             />
             <p className="text-xs text-muted-foreground">
-              {translate(
+              {t(
                 'auto.components.PlaneConnectDialog.slugHelp',
                 'The slug is the first path segment in your Plane app URL.'
               )}
@@ -187,7 +187,7 @@ export function PlaneConnectDialog({ open, onOpenChange, onConnected }: Props): 
           </div>
           <div className="space-y-2">
             <Label htmlFor={tokenId}>
-              {translate('auto.components.PlaneConnectDialog.token', 'Personal access token')}
+              {t('auto.components.PlaneConnectDialog.token', 'Personal access token')}
             </Label>
             <Input
               id={tokenId}
@@ -201,7 +201,7 @@ export function PlaneConnectDialog({ open, onOpenChange, onConnected }: Props): 
               aria-describedby={error ? errorId : undefined}
             />
             <p className="text-xs text-muted-foreground">
-              {translate(
+              {t(
                 'auto.components.PlaneConnectDialog.tokenHelp',
                 'Create one in Plane → Profile settings → Personal access tokens.'
               )}
@@ -223,16 +223,16 @@ export function PlaneConnectDialog({ open, onOpenChange, onConnected }: Props): 
               onClick={() => onOpenChange(false)}
               disabled={connecting}
             >
-              {translate('auto.components.PlaneConnectDialog.cancel', 'Cancel')}
+              {t('auto.components.PlaneConnectDialog.cancel', 'Cancel')}
             </Button>
             <Button type="submit" disabled={!canSubmit || connecting}>
               {connecting ? (
                 <>
                   <Loader2 className="animate-spin" />
-                  {translate('auto.components.PlaneConnectDialog.connecting', 'Connecting…')}
+                  {t('auto.components.PlaneConnectDialog.connecting', 'Connecting…')}
                 </>
               ) : (
-                translate('auto.components.PlaneConnectDialog.connect', 'Connect Plane')
+                t('auto.components.PlaneConnectDialog.connect', 'Connect Plane')
               )}
             </Button>
           </DialogFooter>

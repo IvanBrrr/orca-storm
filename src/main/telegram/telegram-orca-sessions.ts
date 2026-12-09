@@ -1,3 +1,4 @@
+import { callerTabPerson } from '../bots/team-share/teammate-rules'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { createHash } from 'node:crypto'
 import { deriveGeneratedTabTitle } from '../../shared/agent-status/presentation/agent-tab-title'
@@ -27,7 +28,7 @@ import { TelegramWorkspaceNames } from './telegram-workspace-names'
 import { TelegramWorkspaces } from './telegram-workspaces'
 import { projectTelegramSessionProgress } from './telegram-session-progress'
 
-const caller = { callerKey: 'telegram:owner' }
+const caller = { callerKey: 'telegram:owner', callerScope: undefined }
 
 export class TelegramOrcaSessions implements TelegramSessionPort {
   private readonly terminals: TelegramTerminalSessions
@@ -136,7 +137,7 @@ export class TelegramOrcaSessions implements TelegramSessionPort {
       caller,
       prepared,
       activate: false,
-      person: 'owner'
+      person: callerTabPerson(caller.callerScope)
     })
     unwrapTelegramSessionMutation(result)
     return sessionId

@@ -1,3 +1,4 @@
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { z } from 'zod'
 import { setTimeout as delay } from 'node:timers/promises'
 import {
@@ -9,7 +10,7 @@ import {
 
 export const TELEGRAM_MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024
 const API = 'https://api.telegram.org'
-const MessageResult = z.object({ message_id: z.number().int() })
+const MessageResult = lazyZodSchema(() => z.object({ message_id: z.number().int() }))
 
 export class TelegramApiError extends Error {
   constructor(

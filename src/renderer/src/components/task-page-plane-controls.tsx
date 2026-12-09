@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/select'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { PlaneSortField, PlaneWorkItemView } from './plane-work-item-view'
 
 const SORT_FIELDS: PlaneSortField[] = [
@@ -80,6 +81,7 @@ export function TaskPagePlaneControls({
   view: PlaneWorkItemView
   onViewChange: (view: PlaneWorkItemView) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const stateMap = new Map<string, PlaneState>(states.map((state) => [state.id, state]))
   const assigneeMap = new Map<string, PlaneMember>(assignees.map((member) => [member.id, member]))
   const labelMap = new Map<string, PlaneLabel>(labels.map((label) => [label.id, label]))
@@ -101,22 +103,19 @@ export function TaskPagePlaneControls({
   const labelOptions = [...labelMap.values()].sort((left, right) =>
     left.name.localeCompare(right.name)
   )
-  const sortByLabel = translate('auto.components.TaskPagePlaneControls.sortBy', 'Sort by')
+  const sortByLabel = t('auto.components.TaskPagePlaneControls.sortBy', 'Sort by')
   const directionLabel =
     view.sortDirection === 'desc'
-      ? translate('auto.components.TaskPagePlaneControls.descending', 'Descending')
-      : translate('auto.components.TaskPagePlaneControls.ascending', 'Ascending')
+      ? t('auto.components.TaskPagePlaneControls.descending', 'Descending')
+      : t('auto.components.TaskPagePlaneControls.ascending', 'Ascending')
 
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-border/50 bg-muted/25 px-3 py-2">
       <div className="min-w-36 flex-1 sm:max-w-72">
         <Input
           type="search"
-          aria-label={translate(
-            'auto.components.TaskPagePlaneControls.search',
-            'Search work items'
-          )}
-          placeholder={translate(
+          aria-label={t('auto.components.TaskPagePlaneControls.search', 'Search work items')}
+          placeholder={t(
             'auto.components.TaskPagePlaneControls.searchPlaceholder',
             'Search key or title'
           )}
@@ -126,26 +125,26 @@ export function TaskPagePlaneControls({
         />
       </div>
       <PlaneWorkItemFilterPicker
-        label={translate('auto.components.TaskPagePlaneControls.status', 'Status')}
-        allLabel={translate('auto.components.TaskPagePlaneControls.allStatuses', 'All statuses')}
+        label={t('auto.components.TaskPagePlaneControls.status', 'Status')}
+        allLabel={t('auto.components.TaskPagePlaneControls.allStatuses', 'All statuses')}
         options={stateOptions.map((state) => ({ id: state.id, label: state.name }))}
         selected={view.stateIds}
         onChange={(stateIds) => onViewChange({ ...view, stateIds })}
       />
       <PlaneWorkItemFilterPicker
-        label={translate('auto.components.TaskPagePlaneControls.labels', 'Labels')}
-        allLabel={translate('auto.components.TaskPagePlaneControls.allLabels', 'All labels')}
+        label={t('auto.components.TaskPagePlaneControls.labels', 'Labels')}
+        allLabel={t('auto.components.TaskPagePlaneControls.allLabels', 'All labels')}
         options={labelOptions.map((label) => ({ id: label.id, label: label.name }))}
         selected={view.labelIds}
         onChange={(labelIds) => onViewChange({ ...view, labelIds })}
       />
       <PlaneWorkItemFilterPicker
-        label={translate('auto.components.TaskPagePlaneControls.assignee', 'Assignee')}
-        allLabel={translate('auto.components.TaskPagePlaneControls.allAssignees', 'All assignees')}
+        label={t('auto.components.TaskPagePlaneControls.assignee', 'Assignee')}
+        allLabel={t('auto.components.TaskPagePlaneControls.allAssignees', 'All assignees')}
         options={[
           {
             id: 'unassigned',
-            label: translate('auto.components.TaskPagePlaneControls.unassigned', 'Unassigned')
+            label: t('auto.components.TaskPagePlaneControls.unassigned', 'Unassigned')
           },
           ...assigneeOptions.map((member) => ({ id: member.id, label: member.displayName }))
         ]}
@@ -153,11 +152,8 @@ export function TaskPagePlaneControls({
         onChange={(assigneeIds) => onViewChange({ ...view, assigneeIds })}
       />
       <PlaneWorkItemFilterPicker
-        label={translate('auto.components.TaskPagePlaneControls.priority', 'Priority')}
-        allLabel={translate(
-          'auto.components.TaskPagePlaneControls.allPriorities',
-          'All priorities'
-        )}
+        label={t('auto.components.TaskPagePlaneControls.priority', 'Priority')}
+        allLabel={t('auto.components.TaskPagePlaneControls.allPriorities', 'All priorities')}
         options={PLANE_PRIORITIES.map((priority) => ({
           id: priority,
           label: priorityLabel(priority)

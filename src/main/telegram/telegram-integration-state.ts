@@ -1,3 +1,4 @@
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomBytes, createHash, randomUUID } from 'node:crypto'
@@ -8,158 +9,168 @@ import { AtomicSnapshotWriter } from '../persistence/atomic-snapshot-writer'
 import { createStructuredAgentSessionOperationId } from '../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import { TelegramMessage } from './telegram-bot-schema'
 
-const PromptAnswer = z.object({
-  questionId: z.string(),
-  optionIds: z.array(z.string()),
-  other: z.string().optional()
-})
-export const TelegramAction = z.discriminatedUnion('kind', [
+const PromptAnswer = lazyZodSchema(() =>
   z.object({
-    kind: z.literal('sessions'),
-    page: z.number().int().nonnegative(),
-    query: z.string().optional(),
-    draftKey: z.string().optional()
-  }),
-  z.object({ kind: z.literal('session-search'), draftKey: z.string().optional() }),
-  z.object({
-    kind: z.literal('session-query'),
-    draftKey: z.string().optional(),
-    answerUpdateId: z.number().int().optional()
-  }),
-  z.object({
-    kind: z.literal('session-select'),
-    sessionId: z.string(),
-    page: z.number().int().nonnegative(),
-    query: z.string().optional(),
-    draftKey: z.string().optional()
-  }),
-  z.object({
-    kind: z.literal('session-open'),
-    sessionId: z.string(),
-    draftKey: z.string().optional()
-  }),
-  z.object({
-    kind: z.literal('route-draft'),
-    message: TelegramMessage,
-    updateId: z.number().int(),
-    targetSessionId: z.string().optional()
-  }),
-  z.object({
-    kind: z.literal('new-worktree'),
-    page: z.number().int().nonnegative().default(0),
-    draftKey: z.string().optional()
-  }),
-  z.object({
-    kind: z.literal('worktree-repo'),
-    repoId: z.string(),
-    draftKey: z.string().optional()
-  }),
-  z.object({
-    kind: z.literal('worktree-name'),
-    repoId: z.string(),
-    name: z.string().optional(),
-    answerUpdateId: z.number().int().optional(),
-    draftKey: z.string().optional()
-  }),
-  z.object({
-    kind: z.literal('workspaces'),
-    page: z.number().int().nonnegative(),
-    draftKey: z.string().optional()
-  }),
-  z.object({ kind: z.literal('create'), workspace: z.string(), draftKey: z.string().optional() }),
-  z.object({ kind: z.literal('stop'), sessionId: z.string(), turnId: z.string().optional() }),
-  z.object({ kind: z.literal('status'), sessionId: z.string() }),
-  z.object({
-    kind: z.literal('draft'),
-    sessionId: z.string(),
-    body: SendBodyStructure,
-    replyToQuestion: z.string().optional(),
-    confirmation: z.enum(['none', 'voice', 'offline']).optional(),
-    operationId: z.string().optional()
-  }),
-  z.object({ kind: z.literal('discard'), target: z.string().optional() }),
-  z.object({
-    kind: z.literal('prompt'),
-    sessionId: z.string(),
-    itemId: z.string(),
-    revision: z.number(),
-    promptKind: z.enum(['approval', 'question']),
-    optionId: z.string().optional(),
-    answers: z.array(PromptAnswer).optional()
-  }),
-  z.object({
-    kind: z.literal('question'),
-    sessionId: z.string(),
-    itemId: z.string(),
-    revision: z.number(),
-    index: z.number().int().nonnegative(),
-    answers: z.array(PromptAnswer),
-    selected: z.array(z.string()),
-    toggle: z.string().optional(),
-    next: z.boolean().optional()
+    questionId: z.string(),
+    optionIds: z.array(z.string()),
+    other: z.string().optional()
   })
-])
-export type TelegramAction = z.infer<typeof TelegramAction>
-const Topic = z.object({
-  threadId: z.number().int().positive(),
-  name: z.string(),
-  closed: z.boolean().default(false),
-  seen: z.array(z.string()).default([]),
-  historyDelivered: z.boolean().optional(),
-  notifyReply: z.boolean().optional(),
-  lastOpenedAt: z.number().optional(),
-  deleting: z.boolean().optional(),
-  progress: z
-    .object({
-      key: z.string(),
-      messageId: z.number().int().positive(),
-      threadId: z.number().int().positive(),
-      head: z.string(),
-      text: z.string(),
-      updatedAt: z.number(),
-      settled: z.boolean().optional(),
-      pendingStart: z.boolean().optional()
+)
+export const TelegramAction = lazyZodSchema(() =>
+  z.discriminatedUnion('kind', [
+    z.object({
+      kind: z.literal('sessions'),
+      page: z.number().int().nonnegative(),
+      query: z.string().optional(),
+      draftKey: z.string().optional()
+    }),
+    z.object({ kind: z.literal('session-search'), draftKey: z.string().optional() }),
+    z.object({
+      kind: z.literal('session-query'),
+      draftKey: z.string().optional(),
+      answerUpdateId: z.number().int().optional()
+    }),
+    z.object({
+      kind: z.literal('session-select'),
+      sessionId: z.string(),
+      page: z.number().int().nonnegative(),
+      query: z.string().optional(),
+      draftKey: z.string().optional()
+    }),
+    z.object({
+      kind: z.literal('session-open'),
+      sessionId: z.string(),
+      draftKey: z.string().optional()
+    }),
+    z.object({
+      kind: z.literal('route-draft'),
+      message: TelegramMessage,
+      updateId: z.number().int(),
+      targetSessionId: z.string().optional()
+    }),
+    z.object({
+      kind: z.literal('new-worktree'),
+      page: z.number().int().nonnegative().default(0),
+      draftKey: z.string().optional()
+    }),
+    z.object({
+      kind: z.literal('worktree-repo'),
+      repoId: z.string(),
+      draftKey: z.string().optional()
+    }),
+    z.object({
+      kind: z.literal('worktree-name'),
+      repoId: z.string(),
+      name: z.string().optional(),
+      answerUpdateId: z.number().int().optional(),
+      draftKey: z.string().optional()
+    }),
+    z.object({
+      kind: z.literal('workspaces'),
+      page: z.number().int().nonnegative(),
+      draftKey: z.string().optional()
+    }),
+    z.object({ kind: z.literal('create'), workspace: z.string(), draftKey: z.string().optional() }),
+    z.object({ kind: z.literal('stop'), sessionId: z.string(), turnId: z.string().optional() }),
+    z.object({ kind: z.literal('status'), sessionId: z.string() }),
+    z.object({
+      kind: z.literal('draft'),
+      sessionId: z.string(),
+      body: SendBodyStructure,
+      replyToQuestion: z.string().optional(),
+      confirmation: z.enum(['none', 'voice', 'offline']).optional(),
+      operationId: z.string().optional()
+    }),
+    z.object({ kind: z.literal('discard'), target: z.string().optional() }),
+    z.object({
+      kind: z.literal('prompt'),
+      sessionId: z.string(),
+      itemId: z.string(),
+      revision: z.number(),
+      promptKind: z.enum(['approval', 'question']),
+      optionId: z.string().optional(),
+      answers: z.array(PromptAnswer).optional()
+    }),
+    z.object({
+      kind: z.literal('question'),
+      sessionId: z.string(),
+      itemId: z.string(),
+      revision: z.number(),
+      index: z.number().int().nonnegative(),
+      answers: z.array(PromptAnswer),
+      selected: z.array(z.string()),
+      toggle: z.string().optional(),
+      next: z.boolean().optional()
     })
-    .optional(),
-  lastUpdated: z.number().default(0)
-})
-const State = z.object({
-  version: z.literal(1),
-  encryptedToken: z.string().default(''),
-  bot: z
-    .object({ id: z.number(), username: z.string(), topicsEnabled: z.boolean() })
-    .nullable()
-    .default(null),
-  ownerId: z.number().int().positive().nullable().default(null),
-  offset: z.number().int().nonnegative().default(0),
-  notificationsEnabled: z.boolean().default(true),
-  pairing: z.object({ hash: z.string(), expiresAt: z.number() }).nullable().default(null),
-  topics: z.record(z.string(), Topic).default({}),
-  retiredThreads: z
-    .record(
-      z.string(),
-      z.object({
-        sessionId: z.string(),
-        name: z.string(),
-        expiresAt: z.number()
+  ])
+)
+export type TelegramAction = z.infer<typeof TelegramAction>
+const Topic = lazyZodSchema(() =>
+  z.object({
+    threadId: z.number().int().positive(),
+    name: z.string(),
+    closed: z.boolean().default(false),
+    seen: z.array(z.string()).default([]),
+    historyDelivered: z.boolean().optional(),
+    notifyReply: z.boolean().optional(),
+    lastOpenedAt: z.number().optional(),
+    deleting: z.boolean().optional(),
+    progress: z
+      .object({
+        key: z.string(),
+        messageId: z.number().int().positive(),
+        threadId: z.number().int().positive(),
+        head: z.string(),
+        text: z.string(),
+        updatedAt: z.number(),
+        settled: z.boolean().optional(),
+        pendingStart: z.boolean().optional()
       })
-    )
-    .default({}),
-  replySessions: z.array(z.string()).default([]),
-  operations: z.record(z.string(), z.object({ id: z.string(), expiresAt: z.number() })).default({}),
-  actions: z
-    .record(
-      z.string(),
-      z.object({
-        action: TelegramAction,
-        expiresAt: z.number(),
-        used: z.boolean().default(false),
-        threadId: z.number().optional()
-      })
-    )
-    .default({}),
-  replies: z.record(z.string(), z.string()).default({})
-})
+      .optional(),
+    lastUpdated: z.number().default(0)
+  })
+)
+const State = lazyZodSchema(() =>
+  z.object({
+    version: z.literal(1),
+    encryptedToken: z.string().default(''),
+    bot: z
+      .object({ id: z.number(), username: z.string(), topicsEnabled: z.boolean() })
+      .nullable()
+      .default(null),
+    ownerId: z.number().int().positive().nullable().default(null),
+    offset: z.number().int().nonnegative().default(0),
+    notificationsEnabled: z.boolean().default(true),
+    pairing: z.object({ hash: z.string(), expiresAt: z.number() }).nullable().default(null),
+    topics: z.record(z.string(), Topic).default({}),
+    retiredThreads: z
+      .record(
+        z.string(),
+        z.object({
+          sessionId: z.string(),
+          name: z.string(),
+          expiresAt: z.number()
+        })
+      )
+      .default({}),
+    replySessions: z.array(z.string()).default([]),
+    operations: z
+      .record(z.string(), z.object({ id: z.string(), expiresAt: z.number() }))
+      .default({}),
+    actions: z
+      .record(
+        z.string(),
+        z.object({
+          action: TelegramAction,
+          expiresAt: z.number(),
+          used: z.boolean().default(false),
+          threadId: z.number().optional()
+        })
+      )
+      .default({}),
+    replies: z.record(z.string(), z.string()).default({})
+  })
+)
 export type TelegramState = z.infer<typeof State>
 export type TelegramTopic = z.infer<typeof Topic>
 

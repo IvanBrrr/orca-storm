@@ -1,10 +1,11 @@
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { z } from 'zod'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { RpcDispatcher } from '../runtime/rpc/dispatcher'
 import { WORKTREE_METHODS } from '../runtime/rpc/methods/workspaces/worktree'
 import type { TelegramWorkspace } from './telegram-session-port'
 
-const CreatedWorktree = z.object({ worktree: z.object({ id: z.string() }) })
+const CreatedWorktree = lazyZodSchema(() => z.object({ worktree: z.object({ id: z.string() }) }))
 
 export class TelegramWorkspaces {
   private readonly dispatcher: RpcDispatcher

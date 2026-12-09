@@ -1,8 +1,9 @@
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { ArrowRight, ExternalLink } from 'lucide-react'
 import type { PlaneWorkItem } from '../../../shared/plane-types'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 
 export function TaskPagePlaneWorkItemList({
   items,
@@ -11,6 +12,7 @@ export function TaskPagePlaneWorkItemList({
   items: PlaneWorkItem[]
   onStartWorkspace: (item: PlaneWorkItem) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   return (
     <div className="divide-y divide-border/50">
       {items.map((item) => (
@@ -26,7 +28,7 @@ export function TaskPagePlaneWorkItemList({
           <span className="truncate text-xs text-muted-foreground">{item.state.name}</span>
           <span className="truncate text-xs text-muted-foreground">
             {item.assignees[0]?.displayName ??
-              translate('auto.components.TaskPagePlaneWorkItemList.unassigned', 'Unassigned')}
+              t('auto.components.TaskPagePlaneWorkItemList.unassigned', 'Unassigned')}
           </span>
           <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
             <Tooltip>
@@ -35,7 +37,7 @@ export function TaskPagePlaneWorkItemList({
                   size="icon-xs"
                   variant="ghost"
                   onClick={() => onStartWorkspace(item)}
-                  aria-label={translate(
+                  aria-label={t(
                     'auto.components.TaskPagePlaneWorkItemList.start',
                     'Start workspace from {{key}}',
                     { key: item.key }
@@ -45,10 +47,7 @@ export function TaskPagePlaneWorkItemList({
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom">
-                {translate(
-                  'auto.components.TaskPagePlaneWorkItemList.startWorkspace',
-                  'Start workspace'
-                )}
+                {t('auto.components.TaskPagePlaneWorkItemList.startWorkspace', 'Start workspace')}
               </TooltipContent>
             </Tooltip>
             <Tooltip>
@@ -56,8 +55,8 @@ export function TaskPagePlaneWorkItemList({
                 <Button
                   size="icon-xs"
                   variant="ghost"
-                  onClick={() => void window.api.shell.openUrl(item.url)}
-                  aria-label={translate(
+                  onClick={() => void openAppHttpLink(item.url)}
+                  aria-label={t(
                     'auto.components.TaskPagePlaneWorkItemList.open',
                     'Open {{key}} in Plane',
                     { key: item.key }
@@ -67,7 +66,7 @@ export function TaskPagePlaneWorkItemList({
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="bottom">
-                {translate('auto.components.TaskPagePlaneWorkItemList.openPlane', 'Open in Plane')}
+                {t('auto.components.TaskPagePlaneWorkItemList.openPlane', 'Open in Plane')}
               </TooltipContent>
             </Tooltip>
           </div>

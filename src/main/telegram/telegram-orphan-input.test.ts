@@ -41,7 +41,6 @@ afterEach(() => {
 })
 
 it('sends to the same live PTY after the renderer drops its pane, with durable replay and no reattachment', async () => {
-  vi.useFakeTimers()
   const { runtime, writes } = await createAgentPromptSubmissionRuntime(() => undefined, 'codex')
   runtime.setPtyController({
     spawn: async () => ({ id: 'unused' }),
@@ -60,7 +59,7 @@ it('sends to the same live PTY after the renderer drops its pane, with durable r
     throw new Error('Test PTY missing')
   }
   runtime.attachWindow(1)
-  runtime.syncWindowGraph(1, {
+  await runtime.syncWindowGraph(1, {
     tabs: [
       {
         tabId: before.tabId,
@@ -82,7 +81,7 @@ it('sends to the same live PTY after the renderer drops its pane, with durable r
       }
     ]
   })
-  runtime.syncWindowGraph(1, { tabs: [], leaves: [] })
+  await runtime.syncWindowGraph(1, { tabs: [], leaves: [] })
   const [orphan] = (await runtime.listTerminals()).terminals
   expect(orphan).toMatchObject({
     orphaned: true,
@@ -101,12 +100,10 @@ it('sends to the same live PTY after the renderer drops its pane, with durable r
   const sent = expect(port.send(session!.id, 'same-topic-task', input)).resolves.toBeTypeOf(
     'boolean'
   )
-  await vi.runAllTimersAsync()
   await sent
   const count = writes.length
   expect(writes.join('')).toContain('Continue original conversation')
   const replay = port.send(session!.id, 'same-topic-task', input)
-  await vi.runAllTimersAsync()
   await replay
   expect(writes).toHaveLength(count)
   expect((await runtime.listTerminals()).terminals[0]?.orphaned).toBe(true)

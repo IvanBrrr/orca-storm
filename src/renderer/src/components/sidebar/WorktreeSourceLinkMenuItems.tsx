@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { Worktree, WorkspaceAttachment } from '../../../../shared/worktree/types'
 import { getWorkspaceLinkedItemRows } from './workspace-card/review/workspace-hover-attachments'
@@ -32,6 +33,7 @@ export function WorktreeSourceLinkMenuItems({
   referenceDetails?: WorkspaceReferenceDetailsMap
   disabled?: boolean
 }): React.JSX.Element {
+  const t = useTranslate()
   const rows = getWorkspaceLinkedItemRows(worktree, { review }, referenceDetails)
     .filter(({ item }) => item.provider === 'plane' || item.type !== 'issue')
     .map(({ item, url, key }) => ({ item, url, key }))
@@ -61,18 +63,14 @@ export function WorktreeSourceLinkMenuItems({
             )?.url
           : undefined)
       if (!target) {
-        throw new Error('Source link unavailable')
+        showUnavailableSourceLink()
+        return
       }
       openAppHttpLink(item.provider === 'plane' ? normalizePlaneWorkItemAppUrl(target) : target, {
         worktreeId: worktree.id
       })
     } catch {
-      toast.error(
-        translate(
-          'workspace.contextMenu.linkUnavailable',
-          'Could not open the link. Refresh the workspace and try again.'
-        )
-      )
+      showUnavailableSourceLink()
     }
   }
   return (
@@ -93,15 +91,24 @@ export function WorktreeSourceLinkMenuItems({
             <GitPullRequest className="size-3.5" />
           )}
           {item.provider === 'plane'
-            ? translate('workspace.contextMenu.openPlaneTask', 'Open Plane task {{identifier}}', {
+            ? t('workspace.contextMenu.openPlaneTask', 'Open Plane task {{identifier}}', {
                 identifier: item.planeIdentifier ?? item.identifier ?? item.title ?? ''
               })
-            : translate('workspace.contextMenu.openReview', 'Open {{provider}} {{reference}}', {
+            : t('workspace.contextMenu.openReview', 'Open {{provider}} {{reference}}', {
                 provider: workspaceAttachmentProviderLabel(item),
                 reference: workspaceAttachmentLabel(item)
               })}
         </DropdownMenuItem>
       ))}
     </>
+  )
+}
+
+function showUnavailableSourceLink(): void {
+  toast.error(
+    translate(
+      'workspace.contextMenu.linkUnavailable',
+      'Could not open the link. Refresh the workspace and try again.'
+    )
   )
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { PRComment } from '../../../../shared/github/comments/comment-types'
 import { mapSettledWithConcurrency } from '../../../../shared/concurrency/map-with-concurrency'
 import { useAppStore } from '@/store'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { formatUiRelativeTimeFromDate } from '@/i18n/relative-time-format'
 import { getTaskPageRepoSourceContext } from '../task-page/task-page-source-context'
 import type { MonitorRow } from './work-monitor-model'
@@ -10,6 +10,7 @@ import type { MonitorRow } from './work-monitor-model'
 type ActivityComment = { prUrl: string; number: number; comment: PRComment }
 
 export function WorkMonitorActivity({ row }: { row: MonitorRow }): React.JSX.Element {
+  const t = useTranslate()
   const repos = useAppStore((s) => s.repos)
   const [activity, setActivity] = useState<{
     rowId: string
@@ -52,25 +53,20 @@ export function WorkMonitorActivity({ row }: { row: MonitorRow }): React.JSX.Ele
   ).size
   return (
     <section className="space-y-3 border-t border-border pt-4">
-      <h3 className="text-sm font-medium">
-        {translate('workMonitor.activity', 'Available PR comments')}
-      </h3>
+      <h3 className="text-sm font-medium">{t('workMonitor.activity', 'Available PR comments')}</h3>
       {!current ? (
         <p className="text-xs text-muted-foreground">
-          {translate('workMonitor.loadingComments', 'Loading comments…')}
+          {t('workMonitor.loadingComments', 'Loading comments…')}
         </p>
       ) : (
         <>
           {current.failed ? (
             <p role="alert" className="text-xs text-destructive">
-              {translate(
-                'workMonitor.commentsUnavailable',
-                'Some PR comments could not be loaded.'
-              )}
+              {t('workMonitor.commentsUnavailable', 'Some PR comments could not be loaded.')}
             </p>
           ) : null}
           <p className="text-xs text-muted-foreground">
-            {translate(
+            {t(
               'workMonitor.commentCoverage',
               '{{count}} unresolved threads found in available comments. Results may be cached or partial; the total is unknown.',
               { count: unresolved }
@@ -80,8 +76,7 @@ export function WorkMonitorActivity({ row }: { row: MonitorRow }): React.JSX.Ele
             {current.comments.slice(0, 8).map(({ prUrl, number, comment }) => (
               <li key={`${prUrl}:${comment.id}`} className="space-y-1 text-xs">
                 <p>
-                  {comment.author} ·{' '}
-                  {translate('workMonitor.prNumber', 'PR #{{number}}', { number })} ·{' '}
+                  {comment.author} · {t('workMonitor.prNumber', 'PR #{{number}}', { number })} ·{' '}
                   {formatUiRelativeTimeFromDate(comment.createdAt)}
                 </p>
                 <p className="line-clamp-3 whitespace-pre-wrap break-words text-muted-foreground">

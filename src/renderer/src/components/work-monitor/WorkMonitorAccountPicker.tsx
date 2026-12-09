@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { MonitorAccountScope } from './work-monitor-account-scopes'
 
 export function WorkMonitorAccountPicker({
@@ -20,6 +20,7 @@ export function WorkMonitorAccountPicker({
   logins: Readonly<Record<string, string>>
   onChange: (scope: string, login: string) => void
 }): React.JSX.Element | null {
+  const t = useTranslate()
   const [selected, setSelected] = useState('')
   const account = scopes.find((scope) => scope.key === selected) ?? scopes[0]
   if (!account) {
@@ -30,7 +31,7 @@ export function WorkMonitorAccountPicker({
       {scopes.length > 1 ? (
         <div className="space-y-2">
           <Label htmlFor="work-monitor-account">
-            {translate('workMonitor.accountSource', 'GitHub account source')}
+            {t('workMonitor.accountSource', 'GitHub account source')}
           </Label>
           <Select value={account.key} onValueChange={setSelected}>
             <SelectTrigger id="work-monitor-account">
@@ -48,7 +49,7 @@ export function WorkMonitorAccountPicker({
       ) : null}
       <div className="space-y-2">
         <Label htmlFor="work-monitor-login">
-          {translate('workMonitor.myLoginForHost', 'My GitHub login · {{host}}', {
+          {t('workMonitor.myLoginForHost', 'My GitHub login · {{host}}', {
             host: account.host
           })}
         </Label>
@@ -56,7 +57,7 @@ export function WorkMonitorAccountPicker({
           id="work-monitor-login"
           value={logins[account.key] ?? ''}
           onChange={(event) => onChange(account.key, event.target.value)}
-          placeholder={translate('workMonitor.loginPlaceholder', 'GitHub login')}
+          placeholder={t('workMonitor.loginPlaceholder', 'GitHub login')}
           autoComplete="off"
         />
       </div>

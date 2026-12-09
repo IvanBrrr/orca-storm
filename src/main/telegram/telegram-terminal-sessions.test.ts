@@ -103,13 +103,15 @@ function row(overrides: Partial<AgentStatusIpcPayload> = {}): AgentStatusIpcPayl
     state: 'done',
     agentType: 'codex',
     prompt: 'Task',
-    receivedAt: Date.now(),
-    stateStartedAt: Date.now(),
+    receivedAt: 1_700_000_000_000,
+    stateStartedAt: 1_700_000_000_000,
     ...overrides
   }
 }
 
 it('lists terminal agents with hook replies, excludes shells/orphans, and keeps ids when handles change', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(1_700_000_000_000)
   const rows = [row({ lastAssistantMessage: 'Finished the task' })]
   const runtime = new OrcaRuntimeService(null, undefined, { getAgentStatusSnapshot: () => rows })
   const one = terminal()
@@ -173,7 +175,6 @@ it('never publishes partial prose, tool output, or unconfirmed restored state as
 })
 
 it('uses the real prompt path and durable RPC receipt so a repeated Telegram update writes only once', async () => {
-  vi.useFakeTimers()
   const { runtime, handle, writes } = await createAgentPromptSubmissionRuntime(
     () => undefined,
     'codex'
@@ -197,12 +198,10 @@ it('uses the real prompt path and durable RPC receipt so a repeated Telegram upd
   const sent = expect(port.send(session!.id, 'telegram-update-one', message)).resolves.toBeTypeOf(
     'boolean'
   )
-  await vi.runAllTimersAsync()
   await sent
   const afterSend = writes.length
   expect(afterSend).toBeGreaterThan(0)
   const replay = port.send(session!.id, 'telegram-update-one', message)
-  await vi.runAllTimersAsync()
   await replay
   expect(writes).toHaveLength(afterSend)
   expect(writes.join('')).toContain('Task from Telegram')
@@ -212,7 +211,6 @@ it('uses the real prompt path and durable RPC receipt so a repeated Telegram upd
     blocks: [{ type: 'text', text: 'Different task' }]
   })
   const rejected = expect(mismatch).rejects.toThrow()
-  await vi.runAllTimersAsync()
   await rejected
   expect(writes).toHaveLength(afterSend)
 })
@@ -260,7 +258,6 @@ it('does not send task text into a terminal approval prompt', async () => {
 })
 
 it('accepts the owner Telegram prompt while a phone owns the viewport without taking its input floor', async () => {
-  vi.useFakeTimers()
   const { runtime, handle, writes } = await createAgentPromptSubmissionRuntime(
     () => undefined,
     'codex'
@@ -306,7 +303,6 @@ it('accepts the owner Telegram prompt while a phone owns the viewport without ta
       blocks: [{ type: 'text', text: 'Continue from Telegram' }]
     })
   ).resolves.toBeTypeOf('boolean')
-  await vi.runAllTimersAsync()
   await sent
   expect(writes.join('')).toContain('Continue from Telegram')
   expect(floor).not.toHaveBeenCalled()

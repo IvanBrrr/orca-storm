@@ -67,7 +67,6 @@ export async function createProfileStateStoreForStartup(
   const result = await createLiveProfileStateStore(
     {
       ...options,
-      stormSettingsOverlay: options.stormSettingsOverlay ?? options.runtime === 'desktop',
       assignOnboardingAgentSurfaceCohort
     },
     {
@@ -106,4 +105,10 @@ function getOnboardingAgentSurfaceAssignment(
     return () => forced
   }
   return launch === 'interactive' ? () => (randomInt(2) === 0 ? 'control' : 'treatment') : undefined
+}
+
+export function createStorcaProfileStateStoreForStartup(
+  options: ProfileStateStartupAuthorityOptions
+): Promise<ProfileStateStoreFactoryResult> {
+  return createProfileStateStoreForStartup({ ...options, stormSettingsOverlay: true })
 }

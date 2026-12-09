@@ -559,3 +559,7 @@
 1 src/shared/terminal/pty/native-process/pty-process-ceiling-state.ts
 2 src/shared/web-client/bundled-web-client-manifest.ts
 3 src/shared/web-client/bundled-web-client-root.ts
+
+# Existing Storca settings and Plane persistence; includes the credential stat moved from the upstream helper.
+3 src/main/persistence/loading-store/storm-settings-overlay.ts
+9 src/main/plane/workspace-credential-store.ts

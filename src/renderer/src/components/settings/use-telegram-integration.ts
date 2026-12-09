@@ -65,27 +65,30 @@ export function useTelegramIntegration() {
       revision.current++
       setBusy(true)
       setError(null)
-      try {
-        const next = await work()
-        if (mounted.current) {
-          setStatus(next)
-        }
-        return next
-      } catch (cause) {
-        if (mounted.current) {
-          setError(
-            cause instanceof Error
-              ? cause.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '')
-              : translate('telegram.failed', 'Telegram request failed.')
-          )
-        }
-        return null
-      } finally {
-        pending.current = false
-        if (mounted.current) {
-          setBusy(false)
-        }
-      }
+      return Promise.resolve()
+        .then(work)
+        .then((next) => {
+          if (mounted.current) {
+            setStatus(next)
+          }
+          return next
+        })
+        .catch((cause: unknown) => {
+          if (mounted.current) {
+            setError(
+              cause instanceof Error
+                ? cause.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '')
+                : translate('telegram.failed', 'Telegram request failed.')
+            )
+          }
+          return null
+        })
+        .finally(() => {
+          pending.current = false
+          if (mounted.current) {
+            setBusy(false)
+          }
+        })
     },
     []
   )

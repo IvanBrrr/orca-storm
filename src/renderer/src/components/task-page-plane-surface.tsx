@@ -36,6 +36,7 @@ import {
 } from '@/components/ui/select'
 import { usePlaneConnection } from '@/hooks/usePlaneConnection'
 import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import {
   planeListProjects,
   planeListWorkItems,
@@ -52,6 +53,7 @@ export function TaskPagePlaneSurface({
   onHide: () => void
   onStartWorkspace: (item: PlaneWorkItem) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const { status, checking, error: statusError, refresh } = usePlaneConnection()
   const [connectOpen, setConnectOpen] = useState(false)
 
@@ -68,24 +70,21 @@ export function TaskPagePlaneSurface({
         <div className="mt-4 flex flex-col items-center rounded-md border border-border/50 bg-muted/50 px-6 py-14 text-center shadow-sm">
           <PlaneIcon className="mb-4 size-8 text-muted-foreground/60" />
           <p className="text-base font-medium">
-            {translate(
-              'auto.components.TaskPagePlaneSurface.connectTitle',
-              'Connect your Plane workspace'
-            )}
+            {t('auto.components.TaskPagePlaneSurface.connectTitle', 'Connect your Plane workspace')}
           </p>
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">
             {statusError ??
-              translate(
+              t(
                 'auto.components.TaskPagePlaneSurface.connectDescription',
                 'Browse and start work from Plane work items directly from here.'
               )}
           </p>
           <div className="mt-5 flex gap-2">
             <Button onClick={() => setConnectOpen(true)}>
-              {translate('auto.components.TaskPagePlaneSurface.connect', 'Connect Plane')}
+              {t('auto.components.TaskPagePlaneSurface.connect', 'Connect Plane')}
             </Button>
             <Button variant="outline" onClick={onHide}>
-              {translate('auto.components.TaskPagePlaneSurface.hide', 'Hide Plane')}
+              {t('auto.components.TaskPagePlaneSurface.hide', 'Hide Plane')}
             </Button>
           </div>
         </div>
@@ -117,6 +116,7 @@ function PlaneWorkspaceWorkItems({
   workspaceId: string
   onStartWorkspace: (item: PlaneWorkItem) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const activeRuntimeEnvironmentId = useAppStore(
     (state) => state.settings?.activeRuntimeEnvironmentId
   )
@@ -286,10 +286,7 @@ function PlaneWorkspaceWorkItems({
           <Select value={project?.id ?? ''} onValueChange={changeProject}>
             <SelectTrigger className="h-8 w-56 max-w-full">
               <SelectValue
-                placeholder={translate(
-                  'auto.components.TaskPagePlaneSurface.project',
-                  'Select project'
-                )}
+                placeholder={t('auto.components.TaskPagePlaneSurface.project', 'Select project')}
               />
             </SelectTrigger>
             <SelectContent>
@@ -310,23 +307,23 @@ function PlaneWorkspaceWorkItems({
           >
             <Star className={project && defaultProjectId === project.id ? 'fill-current' : ''} />
             {project && defaultProjectId === project.id
-              ? translate('auto.components.TaskPagePlaneSurface.defaultProject', 'Default project')
-              : translate('auto.components.TaskPagePlaneSurface.setDefault', 'Set default')}
+              ? t('auto.components.TaskPagePlaneSurface.defaultProject', 'Default project')
+              : t('auto.components.TaskPagePlaneSurface.setDefault', 'Set default')}
           </Button>
         </div>
         <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
           <span>
             {visibleItems.length} / {items.length}{' '}
-            {translate('auto.components.TaskPagePlaneSurface.shown', 'loaded')}
+            {t('auto.components.TaskPagePlaneSurface.shown', 'loaded')}
             {truncated
-              ? ` · ${translate('auto.components.TaskPagePlaneSurface.moreAvailable', 'more available')}`
+              ? ` · ${t('auto.components.TaskPagePlaneSurface.moreAvailable', 'more available')}`
               : ''}
           </span>
           <Button
             size="icon-xs"
             variant="ghost"
             onClick={() => setRefreshNonce((value) => value + 1)}
-            aria-label={translate(
+            aria-label={t(
               'auto.components.TaskPagePlaneSurface.refresh',
               'Refresh Plane work items'
             )}
@@ -356,11 +353,11 @@ function PlaneWorkspaceWorkItems({
         ) : !error ? (
           <p className="py-12 text-center text-sm text-muted-foreground">
             {items.length
-              ? translate(
+              ? t(
                   'auto.components.TaskPagePlaneSurface.noMatches',
                   'No work items match these filters.'
                 )
-              : translate(
+              : t(
                   'auto.components.TaskPagePlaneSurface.empty',
                   'No work items found in this project.'
                 )}
@@ -370,16 +367,16 @@ function PlaneWorkspaceWorkItems({
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/50 px-3 py-2 text-xs text-muted-foreground">
             <span>
               {limit >= MAX_LOADED_ITEMS
-                ? translate(
+                ? t(
                     'auto.components.TaskPagePlaneSurface.loadLimit',
                     'Showing the first 2,000 matching work items. Narrow the filters to see more.'
                   )
                 : serverFiltered
-                  ? translate(
+                  ? t(
                       'auto.components.TaskPagePlaneSurface.sortLoadedOnly',
                       'Sorting applies to loaded work items.'
                     )
-                  : translate(
+                  : t(
                       'auto.components.TaskPagePlaneSurface.loadedOnly',
                       'This connection filters and sorts loaded work items only.'
                     )}
@@ -399,8 +396,8 @@ function PlaneWorkspaceWorkItems({
                 }}
               >
                 {loading
-                  ? translate('auto.components.TaskPagePlaneSurface.loadingMore', 'Loading…')
-                  : translate('auto.components.TaskPagePlaneSurface.loadMore', 'Load 250 more')}
+                  ? t('auto.components.TaskPagePlaneSurface.loadingMore', 'Loading…')
+                  : t('auto.components.TaskPagePlaneSurface.loadMore', 'Load 250 more')}
               </Button>
             ) : null}
           </div>

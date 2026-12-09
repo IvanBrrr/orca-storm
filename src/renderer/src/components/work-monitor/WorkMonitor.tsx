@@ -13,7 +13,7 @@ import {
 import RepoMultiCombobox from '@/components/ui/repo-multi-combobox'
 import { PlaneConnectDialog } from '@/components/plane-connect-dialog'
 import { usePlaneConnection } from '@/hooks/usePlaneConnection'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { formatUiRelativeTimeFromDate } from '@/i18n/relative-time-format'
 import { useAppStore } from '@/store'
 import {
@@ -49,6 +49,7 @@ export function WorkMonitor({
   view: 'attention' | 'team'
   active?: boolean
 }): React.JSX.Element {
+  const t = useTranslate()
   useTranslation()
   const repos = useAppStore((s) => s.repos)
   const eligible = useMemo(
@@ -98,7 +99,7 @@ export function WorkMonitor({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-2">
-            <Label>{translate('workMonitor.repositories', 'GitHub repositories')}</Label>
+            <Label>{t('workMonitor.repositories', 'GitHub repositories')}</Label>
             <RepoMultiCombobox
               repos={pickerRepos}
               selected={selected}
@@ -109,7 +110,7 @@ export function WorkMonitor({
           {status.connected ? (
             <div className="space-y-2">
               <Label htmlFor="work-monitor-project">
-                {translate('workMonitor.planeProjects', 'Plane projects')}
+                {t('workMonitor.planeProjects', 'Plane projects')}
               </Label>
               <Select
                 value={projectId}
@@ -120,7 +121,7 @@ export function WorkMonitor({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">
-                    {translate('workMonitor.allProjects', 'All connected projects')}
+                    {t('workMonitor.allProjects', 'All connected projects')}
                   </SelectItem>
                   {projects.map((project) => (
                     <SelectItem key={project.id} value={project.id}>
@@ -133,7 +134,7 @@ export function WorkMonitor({
             </div>
           ) : (
             <Button variant="outline" size="sm" onClick={() => setConnectOpen(true)}>
-              {translate('workMonitor.connectPlane', 'Connect Plane')}
+              {t('workMonitor.connectPlane', 'Connect Plane')}
             </Button>
           )}
           <WorkMonitorAccountPicker scopes={scopes} logins={logins} onChange={changeLogin} />
@@ -148,7 +149,7 @@ export function WorkMonitor({
           }}
         >
           <RefreshCw />
-          {translate('workMonitor.refresh', 'Refresh')}
+          {t('workMonitor.refresh', 'Refresh')}
         </Button>
       </div>
       <div
@@ -156,7 +157,7 @@ export function WorkMonitor({
         aria-live="polite"
       >
         <span>
-          {translate(
+          {t(
             'workMonitor.scope',
             '{{count}} loaded tasks · open PRs and merged PRs from the last 30 days',
             { count: rows.length }
@@ -164,9 +165,9 @@ export function WorkMonitor({
         </span>
         <span>
           {loading
-            ? translate('workMonitor.loading', 'Updating provider states…')
+            ? t('workMonitor.loading', 'Updating provider states…')
             : data?.fetchedAt
-              ? translate('workMonitor.synced', 'Checked {{time}}', {
+              ? t('workMonitor.synced', 'Checked {{time}}', {
                   time: formatUiRelativeTimeFromDate(data.fetchedAt)
                 })
               : ''}
@@ -174,7 +175,7 @@ export function WorkMonitor({
       </div>
       {scopes.some((scope) => !logins[scope.key]) && view === 'attention' ? (
         <p className="text-xs text-muted-foreground">
-          {translate(
+          {t(
             'workMonitor.scopedIdentityHint',
             'Set your GitHub login for each account source. Plane identity is verified separately for each workspace.'
           )}
@@ -183,7 +184,7 @@ export function WorkMonitor({
       {errors.length ? (
         <div role="alert" className="space-y-1 text-xs text-destructive">
           <p>
-            {translate(
+            {t(
               'workMonitor.partial',
               'Some data could not be refreshed. The overview may be incomplete; missing states remain unknown.'
             )}
@@ -195,7 +196,7 @@ export function WorkMonitor({
       ) : null}
       {data?.limited ? (
         <p className="text-xs text-muted-foreground">
-          {translate(
+          {t(
             'workMonitor.limited',
             'Loaded scope: up to 100 PRs per query and repository, 100 detailed open PR states in total, and 250 tasks per Plane project. Narrow the scope or open the task list for more.'
           )}
@@ -205,7 +206,7 @@ export function WorkMonitor({
         {loading && !data ? (
           <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
             <Loader2 className="size-4 animate-spin" />
-            {translate('workMonitor.loading', 'Updating provider states…')}
+            {t('workMonitor.loading', 'Updating provider states…')}
           </div>
         ) : view === 'team' ? (
           <WorkMonitorTeam rows={rows} onSelect={selectRow} />
@@ -223,7 +224,7 @@ export function WorkMonitor({
                     <WorkMonitorRows rows={items} onSelect={selectRow} />
                   ) : (
                     <p className="border-t border-border px-3 py-4 text-xs text-muted-foreground">
-                      {translate('workMonitor.emptyQueue', 'No matching loaded items')}
+                      {t('workMonitor.emptyQueue', 'No matching loaded items')}
                     </p>
                   )}
                 </section>
@@ -233,7 +234,7 @@ export function WorkMonitor({
         )}
         {!loading && !rows.length ? (
           <p className="py-6 text-sm text-muted-foreground">
-            {translate(
+            {t(
               'workMonitor.empty',
               'No active tasks were found in the loaded sources. Select repositories or connect Plane.'
             )}

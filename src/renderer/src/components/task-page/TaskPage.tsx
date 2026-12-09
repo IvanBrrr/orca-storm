@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store'
 import { WorkMonitor } from '../work-monitor/WorkMonitor'
@@ -13,6 +13,7 @@ import { useTaskPageEscape } from './use-task-page-escape'
 type WorkView = 'attention' | 'team' | 'tasks'
 
 export default function TaskPage(): React.JSX.Element {
+  const t = useTranslate()
   useTranslation()
   const pageData = useAppStore((s) => s.taskPageData)
   const closeTaskPage = useAppStore((s) => s.closeTaskPage)
@@ -51,21 +52,21 @@ export default function TaskPage(): React.JSX.Element {
                 variant="ghost"
                 size="icon-sm"
                 onClick={closeTaskPage}
-                aria-label={translate('auto.components.TaskPage.1a06219d5c', 'Close tasks')}
+                aria-label={t('auto.components.TaskPage.1a06219d5c', 'Close tasks')}
               >
                 <X className="size-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
-              {translate('auto.components.TaskPage.4826fd1ad8', 'Close · Esc')}
+              {t('auto.components.TaskPage.4826fd1ad8', 'Close · Esc')}
             </TooltipContent>
           </Tooltip>
-          <TabsList aria-label={translate('workMonitor.views', 'Work views')}>
+          <TabsList aria-label={t('workMonitor.views', 'Work views')}>
             <TabsTrigger value="attention">
-              {translate('workMonitor.attention', 'My attention')}
+              {t('workMonitor.attention', 'My attention')}
             </TabsTrigger>
-            <TabsTrigger value="team">{translate('workMonitor.team', 'Team')}</TabsTrigger>
-            <TabsTrigger value="tasks">{translate('workMonitor.tasks', 'Task list')}</TabsTrigger>
+            <TabsTrigger value="team">{t('workMonitor.team', 'Team')}</TabsTrigger>
+            <TabsTrigger value="tasks">{t('workMonitor.tasks', 'Task list')}</TabsTrigger>
           </TabsList>
         </div>
         {tasksVisited ? (

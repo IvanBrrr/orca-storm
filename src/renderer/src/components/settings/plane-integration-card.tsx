@@ -4,7 +4,7 @@ import { PlaneIcon } from '@/components/icons/PlaneIcon'
 import { PlaneConnectDialog } from '@/components/plane-connect-dialog'
 import { Button } from '@/components/ui/button'
 import { usePlaneConnection } from '@/hooks/usePlaneConnection'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { planeDisconnect, planeTestConnection } from '@/runtime/runtime-plane-client'
 import { useAppStore } from '@/store'
 import {
@@ -14,6 +14,7 @@ import {
 import { PLANE_INTEGRATION_SECTION_ID } from '../integrations/task-trackers/task-provider-integration-section-ids'
 
 export function PlaneIntegrationCard(): React.JSX.Element {
+  const t = useTranslate()
   const settings = useAppStore((state) => state.settings)
   const { status, checking, error, refresh } = usePlaneConnection()
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -27,25 +28,20 @@ export function PlaneIntegrationCard(): React.JSX.Element {
   const describeFailure = (cause: unknown): string =>
     cause instanceof Error
       ? cause.message
-      : translate('auto.components.settings.PlaneIntegrationCard.failed', 'Plane request failed')
+      : t('auto.components.settings.PlaneIntegrationCard.failed', 'Plane request failed')
 
   const test = async (): Promise<void> => {
     setTesting(true)
-    try {
-      const result = await planeTestConnection(settings, {})
-      setTestMessage(
-        result.ok
-          ? translate(
-              'auto.components.settings.PlaneIntegrationCard.verified',
-              'Connection verified'
-            )
-          : result.error
-      )
-    } catch (cause) {
-      setTestMessage(describeFailure(cause))
-    } finally {
-      setTesting(false)
-    }
+    await planeTestConnection(settings, {})
+      .then((result) => {
+        setTestMessage(
+          result.ok
+            ? t('auto.components.settings.PlaneIntegrationCard.verified', 'Connection verified')
+            : result.error
+        )
+      })
+      .catch((cause) => setTestMessage(describeFailure(cause)))
+      .finally(() => setTesting(false))
   }
 
   const disconnect = async (): Promise<void> => {
@@ -66,12 +62,12 @@ export function PlaneIntegrationCard(): React.JSX.Element {
         name="Plane"
         description={
           status.connected
-            ? translate(
+            ? t(
                 'auto.components.settings.PlaneIntegrationCard.connectedDescription',
                 '{{count}} workspace connected',
                 { count: workspaces.length || 1 }
               )
-            : translate(
+            : t(
                 'auto.components.settings.PlaneIntegrationCard.description',
                 'Browse and start work from Plane Cloud or self-hosted work items.'
               )
@@ -80,11 +76,8 @@ export function PlaneIntegrationCard(): React.JSX.Element {
         statusTone={status.connected ? 'connected' : 'attention'}
         statusLabel={
           status.connected
-            ? translate('auto.components.settings.PlaneIntegrationCard.connected', 'Connected')
-            : translate(
-                'auto.components.settings.PlaneIntegrationCard.notConnected',
-                'Not connected'
-              )
+            ? t('auto.components.settings.PlaneIntegrationCard.connected', 'Connected')
+            : t('auto.components.settings.PlaneIntegrationCard.notConnected', 'Not connected')
         }
         actions={
           !checking ? (
@@ -94,11 +87,8 @@ export function PlaneIntegrationCard(): React.JSX.Element {
               onClick={() => setDialogOpen(true)}
             >
               {status.connected
-                ? translate('auto.components.settings.PlaneIntegrationCard.add', 'Add workspace')
-                : translate(
-                    'auto.components.settings.PlaneIntegrationCard.connect',
-                    'Connect Plane'
-                  )}
+                ? t('auto.components.settings.PlaneIntegrationCard.add', 'Add workspace')
+                : t('auto.components.settings.PlaneIntegrationCard.connect', 'Connect Plane')}
             </Button>
           ) : null
         }
@@ -124,20 +114,17 @@ export function PlaneIntegrationCard(): React.JSX.Element {
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" disabled={testing} onClick={() => void test()}>
                   {testing ? <Loader2 className="animate-spin" /> : null}
-                  {translate('auto.components.settings.PlaneIntegrationCard.test', 'Test')}
+                  {t('auto.components.settings.PlaneIntegrationCard.test', 'Test')}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => void disconnect()}>
                   <Unlink />
-                  {translate(
-                    'auto.components.settings.PlaneIntegrationCard.disconnect',
-                    'Disconnect'
-                  )}
+                  {t('auto.components.settings.PlaneIntegrationCard.disconnect', 'Disconnect')}
                 </Button>
               </div>
             </div>
           ) : (
             <p className="text-xs text-muted-foreground">
-              {translate(
+              {t(
                 'auto.components.settings.PlaneIntegrationCard.help',
                 'Connect with a workspace slug and personal access token. Credentials are stored by the active runtime.'
               )}
